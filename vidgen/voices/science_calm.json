@@ -1,0 +1,17 @@
+{
+  "id": "science_calm",
+  "name": "Calm scientific",
+  "model": "kokoro",
+  "speaker": "af_nicole",
+  "speed": 0.92,
+  "note": "Explainers · Calm scientific",
+  "characters": [
+    "scientist",
+    "doctor",
+    "cybersecurity_engineer",
+    "inner_voice",
+    "brain_mascot",
+    "body_mascot"
+  ],
+  "sample": "The two samples cooled at different rates."
+}

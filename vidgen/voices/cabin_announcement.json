@@ -1,0 +1,10 @@
+{
+  "id": "cabin_announcement",
+  "name": "Cabin announcement",
+  "model": "kokoro",
+  "speaker": "af_heart",
+  "speed": 0.97,
+  "note": "Public address \u00b7 Cabin announcement",
+  "characters": [],
+  "sample": "Welcome aboard. Please fasten your seat belt."
+}

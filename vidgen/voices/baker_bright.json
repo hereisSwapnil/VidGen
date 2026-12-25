@@ -1,0 +1,14 @@
+{
+  "id": "baker_bright",
+  "name": "Baker",
+  "model": "kokoro",
+  "speaker": "af_bella",
+  "speed": 1.04,
+  "note": "Bright female · playful scenes",
+  "characters": [
+    "baker",
+    "pip",
+    "waiter"
+  ],
+  "sample": "Fresh from the oven! Would you like a taste?"
+}

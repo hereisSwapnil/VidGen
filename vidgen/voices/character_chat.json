@@ -1,0 +1,17 @@
+{
+  "id": "character_chat",
+  "name": "Conversational character",
+  "model": "kokoro",
+  "speaker": "am_fenrir",
+  "speed": 1.02,
+  "note": "Explainers · Conversational character",
+  "characters": [
+    "passenger",
+    "shopper",
+    "crowd_person",
+    "supermarket_shopper",
+    "stock_worker",
+    "password_character"
+  ],
+  "sample": "Wait, did we just walk past that shelf twice?"
+}

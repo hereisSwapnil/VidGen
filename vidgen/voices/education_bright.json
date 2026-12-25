@@ -1,0 +1,18 @@
+{
+  "id": "education_bright",
+  "name": "Energetic educational",
+  "model": "kokoro",
+  "speaker": "af_bella",
+  "speed": 1.09,
+  "note": "Explainers · Energetic educational",
+  "characters": [
+    "student",
+    "store_employee",
+    "cashier",
+    "child",
+    "data_packet",
+    "heart_mascot",
+    "cell_mascot"
+  ],
+  "sample": "Try it again, and this time count the flashes!"
+}

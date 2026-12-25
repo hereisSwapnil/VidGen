@@ -1,0 +1,8 @@
+{
+  "topic": "Why would anyone give a fence post a scarf?",
+  "source": "original fiction", "audience": "families",
+  "target_seconds": 16, "hard_limit": false, "style": "winter adventure, dusk to dawn",
+  "format": "vertical", "language": "en", "voice": "af_heart", "speed": 0.95,
+  "captions": "phrases", "music": 0.52, "effects": true, "tail": 0.65,
+  "delivery": "master and editable project", "review": "agent", "confirmed": true
+}

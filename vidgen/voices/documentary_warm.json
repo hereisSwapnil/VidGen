@@ -1,0 +1,15 @@
+{
+  "id": "documentary_warm",
+  "name": "Warm male documentary",
+  "model": "kokoro",
+  "speaker": "am_michael",
+  "speed": 0.93,
+  "note": "Explainers · Warm male documentary",
+  "characters": [
+    "explainer_narrator_male",
+    "pilot",
+    "store_manager",
+    "future_self"
+  ],
+  "sample": "A tiny shift in the wind can change an entire journey."
+}

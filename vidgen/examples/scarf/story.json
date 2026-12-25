@@ -1,0 +1,8 @@
+[
+ {"id":"hook","text":"June gave her red scarf to a fence post.","pause":0.12},
+ {"id":"laugh","text":"Theo laughed. Was the post cold?","pause":0.2},
+ {"id":"storm","text":"That night, snow buried every trail.","pause":0.2},
+ {"id":"turn","text":"By morning, Theo could see only one thing.","pause":0.25},
+ {"id":"red","text":"A flash of red.","pause":0.15},
+ {"id":"home","text":"June had marked the way home."}
+]

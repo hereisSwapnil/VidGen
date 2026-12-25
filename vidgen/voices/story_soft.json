@@ -1,0 +1,15 @@
+{
+  "id": "story_soft",
+  "name": "Storyteller",
+  "model": "kokoro",
+  "speaker": "af_nicole",
+  "speed": 0.93,
+  "note": "Soft female · quiet scenes",
+  "characters": [
+    "ren",
+    "brim",
+    "gunner",
+    "comfort_self"
+  ],
+  "sample": "Listen closely. The forest is waking up."
+}

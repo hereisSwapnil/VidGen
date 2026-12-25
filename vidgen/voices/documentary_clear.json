@@ -1,0 +1,16 @@
+{
+  "id": "documentary_clear",
+  "name": "Clear female documentary",
+  "model": "kokoro",
+  "speaker": "af_heart",
+  "speed": 0.98,
+  "note": "Explainers · Clear female documentary",
+  "characters": [
+    "explainer_narrator_female",
+    "office_worker",
+    "computer_user",
+    "parent",
+    "robot_assistant"
+  ],
+  "sample": "Look closely at the shadow moving across the dial."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "store_announcement",
+  "name": "Store announcement",
+  "model": "kokoro",
+  "speaker": "am_michael",
+  "speed": 0.97,
+  "note": "Public address \u00b7 Store announcement",
+  "characters": [],
+  "sample": "Attention shoppers. Checkout lane three is now open."
+}

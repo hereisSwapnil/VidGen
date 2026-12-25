@@ -1,0 +1,15 @@
+{
+  "id": "driver_casual",
+  "name": "Driver",
+  "model": "kokoro",
+  "speaker": "am_fenrir",
+  "speed": 0.99,
+  "note": "Conversational male · travel",
+  "characters": [
+    "driver",
+    "skier",
+    "flat",
+    "delivery_worker"
+  ],
+  "sample": "Hop in! I know a shortcut through the hills."
+}

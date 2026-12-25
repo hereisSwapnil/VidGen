@@ -1,0 +1,1 @@
+Original fictional VidGen demonstration. Kokoro-82M af_heart narration. Original procedural staging, props and camera using NoCodeHack Animation Engine. Synthesized score and Foley from its audio module. Inter Bold caption font. No external footage.

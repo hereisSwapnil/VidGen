@@ -1,0 +1,12 @@
+{
+  "id": "mystery_serious",
+  "name": "Serious mystery",
+  "model": "kokoro",
+  "speaker": "am_adam",
+  "speed": 0.89,
+  "note": "Explainers \u00b7 Serious mystery",
+  "characters": [
+    "engineer"
+  ],
+  "sample": "At midnight the signal vanished without a trace."
+}

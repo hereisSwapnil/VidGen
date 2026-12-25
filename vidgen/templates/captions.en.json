@@ -1,0 +1,8 @@
+{
+  "language": "en",
+  "reviewed": false,
+  "cues": [
+    {"startMs": 0, "endMs": 1700, "spoken": "दुकान बंद थी।", "en": "The shop was closed."},
+    {"startMs": 1900, "endMs": 4000, "spoken": "फिर घंटी किसने बजाई?", "en": "Then who rang the bell?", "lane": "upper"}
+  ]
+}

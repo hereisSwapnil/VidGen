@@ -1,0 +1,14 @@
+{
+  "id": "santa_warm",
+  "name": "Santa Claus",
+  "model": "kokoro",
+  "speaker": "am_adam",
+  "speed": 0.87,
+  "note": "Measured male · winter stories",
+  "characters": [
+    "santa",
+    "mayor",
+    "fur"
+  ],
+  "sample": "Ho, ho, ho! There's one more present in my sack."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "af_heart",
+  "name": "Heart",
+  "model": "kokoro",
+  "speaker": "af_heart",
+  "speed": 1,
+  "note": "Expressive female narrator",
+  "characters": [
+    "dew",
+    "guest"
+  ],
+  "sample": "Here’s the curious thing about a little bit of courage."
+}
