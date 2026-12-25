@@ -64,3 +64,17 @@ For every shot record its first subject, destination, intended emotion, duration
 6. Render the hardest interaction and the ending together with proof. Use the board to compare the first, middle and last frame of every shot. Inspect motion between those frames in both clips. Pin the hardest shot via proof_shot and extend the ending back to the decisive action via ending_shot if needed.
 
 The Red Scarf uses an early hand-to-post contact, a separate reaction, a high-angle weather change, a reverse view hiding the house, a matching red insert and a moving wide to reveal where both people are going. Reuse this decision process and build a different cast, location, action and camera for each episode.
+
+## Frame the explanation for a phone
+
+Choose the object or action the viewer should notice first in each shot. Block its real-world proportions against a familiar reference such as a hand, desk or doorway. Then check its on-screen size in the actual camera. For a detail too small at that scale, cut closer or use a clearly schematic insert. Keep reference objects and subject sizes consistent across neighboring shots.
+
+Show the normal state before the change. Hold the view long enough to compare the same parts. Give a changing value a readable label or unit. For a diagram, give each important state a shape, position or text cue as well as color. Leave open space around the main action and stop background motion when it competes for attention. Remove props, decorative lines and effects that cross the subject or read as a second explanation.
+
+Check the opening, the busiest moment and the result in a phone-size view of the intended composition, including captions. Look at the edges for cropped props and check that hands, labels, counters and captions stay clear through the whole move. Watch the rough sequence once without sound, then with the script or draft narration. State what changed and what caused the next event from the material shown. Reframe, simplify or add an intermediate state wherever that chain breaks.
+
+## Test the scene before building the film
+
+Frame the main character and decisive object together at delivery size under the intended lighting. Check how the silhouette, setting and materials read against the brief. A generic character scaled down still has the same proportions and posture. For a role that needs a different body, movement or contact, test the specific asset and blocking before planning other scenes around it.
+
+Make a short moving test that shows the object before contact, the action itself, and the new state after contact. Anchor the object and hands in world space during a grip or handoff. Hold briefly after the result so a first-time viewer can name it. If the rig cannot perform the action convincingly, change the staging, build the missing asset or resolve the change in visual direction with the creator. Start the full render after the decisive beat reads.

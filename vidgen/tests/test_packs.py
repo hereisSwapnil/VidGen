@@ -86,6 +86,26 @@ class TopicPacks(unittest.TestCase):
         with self.assertRaises(ValueError):
             props.airplane_window(m, O, shade=1.2)
 
+    def test_workload_capacity_keeps_layout_at_every_state(self):
+        def shape(extra, origin=O, **options):
+            mesh = Mesh()
+            anchors = effects.workload_capacity(mesh, 0, origin, extra=extra, **options)
+            return mesh.pack()[0], anchors
+
+        normal, anchors = shape(0)
+        full, full_anchors = shape(1)
+        self.assertGreater(len(full), len(normal))
+        np.testing.assert_array_equal(full[:, :3].min(0), normal[:, :3].min(0))
+        np.testing.assert_array_equal(full[:, :2].max(0), normal[:, :2].max(0))
+        for key in anchors:
+            np.testing.assert_array_equal(anchors[key], full_anchors[key])
+        origin = V(1, 2, 3)
+        _, transformed = shape(0.4, origin, yaw=np.pi / 2, scale=0.5)
+        for key in anchors:
+            np.testing.assert_allclose(
+                transformed[key], origin + 0.5 * rot(np.pi / 2) @ anchors[key]
+            )
+
     def test_sound_registry(self):
         self.assertTrue(CUES.keys() <= EFFECTS.keys())
         self.assertTrue((SPACES.keys() | SCORES.keys()) <= BEDS.keys())

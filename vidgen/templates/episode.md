@@ -35,7 +35,21 @@
 | Take | Phrase and time | Intention heard | Pronunciation and recording defects | Keep or retake and why |
 | --- | --- | --- | --- | --- |
 
+### Explainer storyboard
+
+- Audience question and one-sentence answer in everyday language
+- Style frame and rough sequence paths, duration and aspect ratio
+- How the viewer recognizes the same object or process before, during and after the change
+- Phone-size retell from the rough sequence, any missing link and the planned fix
+
+| Beat | What the picture shows | What the voice adds | Subject size and reference object | Label and caption clearance |
+| --- | --- | --- | --- | --- |
+
 ### Narrative Shorts
+
+- Representative style frame and timed motion test paths, with the intended aspect ratio and caption space
+- Hardest visible action, asset or rig needed, and what the working test proved about proportions, contact and reaction
+- Clip and observed timecodes for the initial state, the character's action and the resulting state
 
 - Selected structure and why it fits the audience question
 - Two hook candidates paired with final images and lines. What does the audience expect after the first breath?
@@ -96,7 +110,7 @@
 
 ## Revision and playback log
 
-- Proof review — reason for the outcome, what actually reads in the muted ending at phone size, time of the decisive action and reaction, and what the voice adds. Record the reviewer's decision for both clips and script together.
+- Proof review — time the setup, change and result in the proof or rough sequence. Record what reads at phone size, any distracting layers or overlap, and what the voice adds. Record the reviewer's decision for the clips and script together.
 - Master review — verify those same moments in the captioned cut. Record observed timecodes for story_and_ending and visible_payoff separately. Flag any discrepancy with the plan.
 
 | Version and time | Test or device | Expected | Observed | Fix | Retest status |
