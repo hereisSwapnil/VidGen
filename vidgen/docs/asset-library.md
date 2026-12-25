@@ -81,6 +81,8 @@ Keep the base entry keyed by the function name. Give any second variant a differ
 
 ## Verify and hand off
 
+For a teaching asset, check it in a representative portrait shot as well as the catalog views. Use a familiar object to confirm scale, then view the shot at phone size with room for captions. For an asset that demonstrates a change, play the before, change and after sequence muted and check that the states are distinct. Keep labels and contact points legible while motion is at its busiest. A short scene demonstration can document this use without requiring changes to the catalog format.
+
 1. Run `python3 run.py assets KEY --json` and verify the category, name, import, arguments and cast. Test new behavior in `tests/`, including contact, rotation, recoloring or repeatability where relevant. `python3 run.py test` runs the offline suites and executes trusted catalog snippets.
 2. In the source repository run `python3 ../build.py` from the skill folder. It runs the tests, renders previews, writes `Asset Library.html` and packages `../VidGen.zip`. An installed skill can run `python3 run.py library` to run tests and replace only the dashboard. No background process watches edits.
 3. Open the refreshed dashboard. Search for the new name, check the correct category and inspect the angled, front, side and back views. Effects and lights have a single demonstration. For motion, check multiple times in a test scene. A still cannot establish movement or contact quality.

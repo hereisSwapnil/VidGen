@@ -139,6 +139,7 @@ from .digital import screen_glitch as screen_glitch
 from .digital import digital_particles as digital_particles
 from .digital import firewall_block as firewall_block
 from .digital import upload_download as upload_download
+from .workload import workload_capacity as workload_capacity
 # end digital
 
 # nature assets

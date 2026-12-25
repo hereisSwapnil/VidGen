@@ -71,6 +71,7 @@ from .explainer import mouse as mouse
 from .explainer import laptop as laptop
 from .explainer import monitor as monitor
 from .explainer import desktop_computer as desktop_computer
+from .retro import crt_workstation as crt_workstation
 from .explainer import wall_clock as wall_clock
 from .explainer import digital_timer as digital_timer
 from .explainer import map_board as map_board

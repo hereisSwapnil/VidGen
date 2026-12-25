@@ -7,7 +7,7 @@ Use `python3 run.py assets --json` beside SKILL.md and filter by `subcategory`. 
 | 2 | Aviation | airplane_window | Animate gap on window_pressure_layers. Use airplane_cockpit for the panel and cockpit_interior for the full set. |
 | 3 | Retail | supermarket | Attach a product to the shopping_cart basket anchor. Leave the handle clear for a hand target. |
 | 4 | Medical | fear_response | Stage brain_model, nerve_impulse and heartbeat_pulse. Use the core hospital_room for a wider shot. |
-| 5 | Digital | password_travel | Use a data_packet with a symbolic padlock. Reuse the core desktop, laptop, smartphone and tablet. |
+| 5 | Digital | password_travel | Use the core desktop, laptop, smartphone and tablet for modern scenes. For period scenes, place `crt_workstation` on the `desk` anchor of `retro_computer_lab`. |
 | 6 | Nature | moving_island | Track the returned center against a fixed marker. Reuse helicopter, globe and cloud_movement. |
 | 7 | Habits | procrastination | Drive progress_bar with a fraction or use progress_animation. Reuse the core student, office_worker and classroom. |
 | 8 | Micro | tardigrade | Animate curl between 0 and 1. Reuse the Medical microscope, bacteria and virus builders. |
@@ -35,6 +35,8 @@ The builders accept a world origin, yaw in radians, positive uniform scale and a
 Static furniture and vehicles provide geometry without automatic collisions. The returned seat, grip, deck, basket, belt, bucket, stage, mouth and other anchors are in world coordinates. Check clearance around racks, cart wheels, counters, wings and rotor blades. Most character presets use pose or walk and Scene.cast. Direct-draw mascots, insects and other animals stay outside the human cast. The child card uses scale 0.68. Animate travel by moving the origin of a walking or flying rig.
 
 Use these stylized models as schematic illustrations. Anatomy, brain signals, medical readings, geological movement, pressure layers, molecular shapes and digital security graphics are simplified. They do not provide measured data, clinical guidance, actual encryption or physical simulations. Barcodes, cards and travel documents are fictional. Keep specific products, researched diagrams and identifying details in the episode.
+
+For a capacity explainer, use `workload_capacity(m, t, o, extra=share)` with a visual share from 0 to 1. Five fixed slots show ordinary work in solid mint and competing work in striped amber. Use the returned label anchors to name each state in the episode. Stage normal, crowded and recovered states so viewers can compare the change at a glance.
 
 ## Sound
 

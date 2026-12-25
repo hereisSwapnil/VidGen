@@ -313,6 +313,7 @@ from .digital import network_operations_room as network_operations_room
 from .digital import digital_network_world as digital_network_world
 from .digital import data_tunnel as data_tunnel
 from .digital import cybersecurity_control_room as cybersecurity_control_room
+from .retro import retro_computer_lab as retro_computer_lab
 # end digital
 
 # nature assets

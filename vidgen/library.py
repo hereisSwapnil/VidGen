@@ -371,6 +371,31 @@ def catalog():
         "Snowy viaduct on tall trestles. Origin at the walkway.",
         angle=-0.38,
     )
+    model(
+        "CRT workstation",
+        "Props",
+        props.crt_workstation,
+        "Digital · Late-1980s desktop. Use screen_detail=False and the screen anchor for an insert.",
+        angle=-0.38,
+        elevation=0.24,
+    )
+    model(
+        "Retro computer lab",
+        "Environments",
+        env.retro_computer_lab,
+        "Digital · Open-front period set with a clear aisle. Use the desk anchors to stage your own workstations.",
+        kwargs={"furnished": True},
+        angle=-0.41,
+        elevation=0.37,
+    )
+    model(
+        "Workload and capacity",
+        "Effects",
+        effects.workload_capacity,
+        "Digital · Striped extra work takes up fixed slots. Set extra from 0 to 1 and label the slots in the shot.",
+        angle=0,
+        elevation=0.01,
+    )
     x = np.linspace(-5, 5, 48)
     add(
         "terrain",
@@ -535,13 +560,17 @@ def particle_preview(renderer, item):
             frames.append(Image.fromarray(np.clip(rgba * 255, 0, 255).astype("uint8")))
     finally:
         target.viewport = (0, 0, target.width, target.height)
+    return animated_webp(frames, 67)
+
+
+def animated_webp(frames, duration):
     stream = io.BytesIO()
     frames[0].save(
         stream,
         "WEBP",
         save_all=True,
         append_images=frames[1:],
-        duration=67,
+        duration=duration,
         loop=0,
         quality=89,
         method=3,
@@ -581,34 +610,45 @@ def preview(renderer, item, angle):
         )
     ]
     scene.animate = item["draw"]
-    frame = renderer.draw(12, still=True)
+    if item["key"] == "workload_capacity":
+        # Five discrete steps plus holds at both ends. Use the same camera and crop
+        # for each step so the viewer can compare states without any reframing.
+        frames = [transparent_frame(renderer, f) for f in (0, 3, 9, 15, 21, 30)]
+        x, y, w, h = asset_crop(renderer, item, angle, frames[0][:, :, 3])
+        images = [
+            Image.fromarray(cv2.cvtColor(frame[y : y + h, x : x + w], cv2.COLOR_BGRA2RGBA))
+            for frame in frames
+        ]
+        return animated_webp(images, [650, 260, 260, 260, 260, 900])
     if item["group"] == "Lighting":
-        frame = frame[210:750]
+        frame = renderer.draw(12, still=True)[210:750]
     else:
-        # Depth separates the mesh from the sky without a color key.
-        target = renderer.img
-        depth = np.frombuffer(
-            target.read(attachment=-1, components=1, dtype="f4"), np.float32
-        )
-        mask = (depth.reshape(target.height, target.width)[::-1] < 1).astype(
-            "uint8"
-        ) * 255
-        alpha = cv2.resize(mask, (renderer.w, renderer.h), interpolation=cv2.INTER_AREA)
-        x, y, w, h = cv2.boundingRect(alpha)
-        if (
-            not w
-            or not h
-            or x == 0
-            or y == 0
-            or x + w == renderer.w
-            or y + h == renderer.h
-        ):
-            raise ValueError(f"Check framing for {item['key']} at {angle}")
-        frame = np.dstack((frame, alpha))[y : y + h, x : x + w]
+        frame = transparent_frame(renderer, 12)
+        x, y, w, h = asset_crop(renderer, item, angle, frame[:, :, 3])
+        frame = frame[y : y + h, x : x + w]
     ok, data = cv2.imencode(".webp", frame, [cv2.IMWRITE_WEBP_QUALITY, 93])
     if not ok:
         raise ValueError("WebP encoding failed")
     return "data:image/webp;base64," + base64.b64encode(data).decode()
+
+
+def transparent_frame(renderer, index):
+    frame = renderer.draw(index, still=True)
+    # Depth separates the mesh from the sky without a color key.
+    target = renderer.img
+    depth = np.frombuffer(
+        target.read(attachment=-1, components=1, dtype="f4"), np.float32
+    )
+    mask = (depth.reshape(target.height, target.width)[::-1] < 1).astype("uint8") * 255
+    alpha = cv2.resize(mask, (renderer.w, renderer.h), interpolation=cv2.INTER_AREA)
+    return np.dstack((frame, alpha))
+
+
+def asset_crop(renderer, item, angle, alpha):
+    x, y, w, h = cv2.boundingRect(alpha)
+    if not w or not h or x == 0 or y == 0 or x + w == renderer.w or y + h == renderer.h:
+        raise ValueError(f"Check framing for {item['key']} at {angle}")
+    return x, y, w, h
 
 
 def build():

@@ -36,10 +36,10 @@ An event plays from its beginning and is cropped at the film end. Prepare fades,
 
 Compare the final sequence with the promise made in the opening. Use the actual encoded picture and sound for these two independent entries in the export review.
 
-- **story_and_ending** — Cite the decision or demonstration, the reason it works and the resulting change, with times. For a contest explain both results using the same rule. Check any last-minute reveal against that rule.
-- **visible_payoff** — Identify the specific action, object or expression that communicates the answer at phone size, where it appears and how long it remains clear. Check contact, transfer, reaction and caption clearance where applicable. Describe what you saw even if it differs from the intended shot.
+- **story_and_ending** — Record timecoded observations of the setup, the decision or demonstration, and its consequence in the encoded film. State how the observed change leads to the ending. For a contest explain both results using the same rule. Check any last-minute reveal against that rule.
+- **visible_payoff** — Identify the specific action, object or expression that communicates the answer at phone size, where it appears and how long it remains clear. Check the subject's apparent size, visual competition at the busiest point and clearance from captions and frame edges. Check contact, transfer and reaction where applicable. Describe what you saw even if it differs from the intended shot.
 
-Leave the relevant field blank and revise if the conclusion requires the production notes, the picture contradicts the voice, or a joke replaces an answer. Automated checks can detect missing entries and technical faults. The reviewer must judge the story and clarity.
+Leave the relevant field blank and revise if the conclusion requires the production notes, the picture contradicts the voice, or a joke or decorative effect takes the place of a visible answer. Automated checks can detect missing entries and technical faults. The reviewer must judge the story and clarity.
 
 Read latest.json after finishing. Look at sheet.jpg, then watch film.mp4 normally with sound. Inspect each cut, the middle of gestures, final line and tail. Check it muted, listen to the soundtrack without picture, and compare the captions against the voice. Verify credits and permission to redistribute every source file. Record concrete timecoded evidence for every field in the export review. Record what was checked when captions were intentionally disabled. Leave unresolved checks empty. Missing continuous playback keeps draft status.
 
