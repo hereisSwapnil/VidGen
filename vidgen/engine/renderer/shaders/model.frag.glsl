@@ -1,7 +1,9 @@
 in vec3 P,N,Q;
 flat in int k,finishKind;
 flat in float seedValue;
-uniform vec3 palette[162];
+// 18 materials of ROWS rows each, packed by engine.characters._palette.
+#define ROWS 18
+uniform vec3 palette[18*ROWS];
 uniform bool trace;
 int slot,mood,wardrobe;
 float v;
@@ -17,6 +19,8 @@ vec3 face(vec3 V,vec3 n,float nv){
     vec2 p=Q.xy*vec2(.51,.47);
     vec2 q=vec2(abs(p.x),p.y);
     float mask=smoothstep(.27,.31,p.y+.043*p.x);
+    // A bare scalp (flag 256 from faces.py) keeps its skin tone to the crown.
+    if(v>=13.&&(int(palette[slot+17].z+.5)&256)!=0)mask=0.;
     vec3 c=mix(palette[slot+1],vec3(.788,.786,.922),mask);
     float alarm=mood==2?1.:0.;
     c=mix(c,palette[slot+6],.46*exp(-sq((q.x-.285)*11.)-sq((q.y+.132)*19.)));
@@ -78,18 +82,23 @@ vec3 face(vec3 V,vec3 n,float nv){
 float shadow(sampler2DShadow s,vec4 u,float spread,float bias){
     vec3 p=.5+.5*u.xyz;p.z-=bias;
     if(any(greaterThan(abs(p.xy-.5),vec2(.498))))return 1.;
+    // 5x5 tent: a wider, smoother penumbra than the old 3x3 box at the same bias.
     float c=0.;
-    for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
-        c+=texture(s,p+vec3(vec2(i,j)*spread,0.));
-    return mix(c/9.,1.,smoothstep(.425,.497,max(abs(p.x-.5),abs(p.y-.5))));
+    for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)
+        c+=float((3-abs(i))*(3-abs(j)))*texture(s,p+vec3(vec2(i,j)*spread*.85,0.));
+    return mix(c/81.,1.,smoothstep(.425,.497,max(abs(p.x-.5),abs(p.y-.5))));
 }
 void main(){
-    slot=(k>=4&&k<=7||k==17)?9*int(seedValue):0;
+    slot=(k>=4&&k<=7||k==17)?ROWS*int(seedValue):0;
     v=(k>=4&&k<=7)?palette[slot].x:seedValue;
     wardrobe=int(palette[slot].y)/8;
     mood=int(palette[slot].y)%8;
     vec3 V=normalize(eye-P),n=normalize(N);
     if(k==3&&gl_FrontFacing)discard;
+    // A prop hull keeps only faces that truly turn away, so open shells stay clean.
+    if(hull>0.&&dot(N,V)>0.)discard;
+    // Curvature in 1/m. Flat panels read 0 and skip the rounded-form highlights.
+    float rounded=smoothstep(.25,1.6,length(fwidth(n))/max(length(fwidth(P)),1e-5));
     if(k==20||k==21||k==25){
         n=normalize(cross(dFdx(P),dFdy(P)));
         if(k==20)n=normalize(mix(n,N,normalBlend));
@@ -101,6 +110,7 @@ void main(){
     vec3 col=ink;
     float rim=(1.-smoothstep(.08,.38,nv))*smoothstep(-.46,.63,nl+.17*n.y);
     vec3 edge=mix(mix(vec3(.82,.949,1.22),vec3(1.38,1.05,.62),dawn),vec3(.39,.792,1.52),storm);
+    edge=mix(edge,lookRim.rgb,lookRim.a);
     // Keep the side key broad across a face even on a steep overhead camera.
     vec3 sideLight=light-V*dot(light,V);
     float sweep=dot(n,normalize(sideLight+vec3(0.,.001,0.)));
@@ -147,21 +157,24 @@ void main(){
         if(k==18||k==19){
             // Keep one fragment per 2x2 block for see-through diagram shells.
             if(k==19 && any(notEqual(ivec2(gl_FragCoord.xy)%2,ivec2(0))))discard;
-            int rgb=int(seedValue);
+            int rgb=int(abs(seedValue));
             col=vec3((rgb>>16)&255,(rgb>>8)&255,rgb&255)/255.;
             // Bias away from the surface at grazing angles. Both moving actors
             // and static scenery can shade a painted prop or floor.
             float visibility=1.;
             if(nl>0. && k==18){
-                vec4 hit=vec4(P+n*.008,1.);
+                vec4 hit=vec4(P+n*(finishKind==95?.22:.008),1.);
                 float bias=.00045+.0008*(1.-nl);
                 visibility=min(shadow(shade,solar*hit,.00039,bias),
                                shadow(actor,localSun*hit,.00093,bias));
             }
             vec2 local=Q.xy+vec2(.37,1.)*Q.z;
             float grain=texture(field,local*.28).b-.5;
-            float gloss=.12;
-            if(finishKind==91){
+            float gloss=.2,shine=34.,mirror=0.;
+            if(finishKind==18){
+                // Plain paint: a breath of grain so large faces never read as flat fill.
+                col*=1.+.045*grain;
+            }else if(finishKind==91){
                 float growth=local.y+.032*sin(local.x*4.+2.*grain)+.013*sin(local.x*9.);
                 col*=1.+.068*sin(86.*growth)+.063*grain;
                 gloss=.065;
@@ -172,11 +185,46 @@ void main(){
             }else if(finishKind==93){
                 col*=.91+.15*n.y+.06*grain;
                 gloss=.46;
+            }else if(finishKind==94){
+                // Glazed ceramic, lacquer and plastic: clean color with a tight highlight.
+                gloss=.6;shine=90.;mirror=.11;
+            }else if(finishKind==95){
+                // Foliage and grass: mottled greens, warm tips and light bleeding through.
+                float patch=texture(field,P.xz*.045+P.y*.021).r-.5,leaf=texture(field,P.xz*.61+P.y*.37).b-.5;
+                col*=1.+.5*patch+.26*leaf;
+                col=mix(col,col*vec3(1.2,1.1,.62),sat(.5*n.y+1.3*patch+.2));
+                col+=vec3(.2,.24,.02)*col*sat(-nl)*sat(dot(-V,light)+.35);
+                gloss=.02;
+            }else if(finishKind==96){
+                // Open ground: broad stains, mid patches and fine grit in world space.
+                float big=texture(field,P.xz*.011).r-.5,mid=texture(field,P.xz*.07).g-.5,fine=texture(field,P.xz*.83).b-.5;
+                col*=1.+.3*big+.17*mid+.1*fine*(1.-smoothstep(9.,40.,dist));
+                col=mix(col,col*vec3(1.1,1.02,.86),smoothstep(-.1,.3,mid+big));
+                gloss=0.;
+            }else if(finishKind==97){
+                // Water: two crossing ripple fields bend the normal toward the reflected sky.
+                vec2 w=P.xz*.034;
+                float t1=sec*.011;
+                vec2 slope=vec2(noise(w+vec2(t1,.3*t1))-noise(w+vec2(t1+.006,.3*t1)),
+                                noise(w.yx*1.7-vec2(.6*t1,t1))-noise(w.yx*1.7-vec2(.6*t1,t1-.006)));
+                n=normalize(n+vec3(slope.x,0.,slope.y)*4.5*abs(n.y));
+                nv=sat(dot(n,V));nl=dot(n,light);
+                float fres=.06+.94*pow(1.-nv,4.);
+                vec3 rd=reflect(-V,n);rd.y=abs(rd.y)+.06;
+                vec3 refl=sky(normalize(rd));
+                col=mix(col*mix(.8,1.16,sat(.5+9.*slope.x)),refl,.6*fres);
+                gloss=1.4;shine=220.;
+            }else if(finishKind==98){
+                // Window glass: half the fragments pass so whatever is behind stays visible.
+                if(((int(gl_FragCoord.x)+int(gl_FragCoord.y))&1)==0)discard;
+                col=mix(col,sky(reflect(-V,n)),.25+.6*pow(1.-nv,3.));
+                gloss=.9;shine=160.;
             }
             vec3 fill=vec3(.52,.53,.72)+.09*sat(n.y);
             float key=smoothstep(-.42,.82,nl);
             col*=mix(fill,vec3(1.11,1.035,.965),key*mix(.19,1.,visibility));
-            col+=gloss*visibility*pow(sat(dot(n,normalize(light+V))),26.)*vec3(1.,.96,.89);
+            col+=gloss*visibility*pow(sat(dot(n,normalize(light+V))),shine)*vec3(1.,.96,.89);
+            if(mirror>0.)col+=mirror*(.25+.75*pow(1.-nv,3.))*sky(reflect(-V,n));
             col+=.092*edge*rim+.041*vec3(1.,.67,.41)*sat(-n.y);
             col=mix(col,ink,.64*(1.-smoothstep(.014,.092,nv)));
         }
@@ -363,7 +411,7 @@ void main(){
         }
         paint(col,k,P,n,nl,a,grit);
     }
-    float fog=1.-exp(-mix(.0068,.00153,wide)*max(0.,dist-6.));
+    float fog=1.-exp(-mix(.0068,.00153,wide)*lookFog*max(0.,dist-6.));
     if(k==21)fog=.42+.36*smoothstep(90.,275.,dist);
     if(k>=20&&k!=20&&k!=24&&k!=43){
         col*=mix(vec3(1.),mix(vec3(.76,.727,.911),vec3(1.16,.914,.724),smoothstep(-.17,.48,nl)),dawn);
@@ -374,6 +422,8 @@ void main(){
         col+=vec3(.035,.058,.094)*sat(n.y)*col;
     }
     col*=mix(vec3(1.),k<20?vec3(.66,.745,.972):vec3(.249,.363,.647),storm);
+    // Look grade for the active light: separate tints for lit and shaded surfaces.
+    if(k!=90)col*=mix(lookShade,lookKey,smoothstep(-.2,.55,nl));
     if(k==46)col+=vec3(1.91,.824,.103)*(.73+.34*dawn+.41*storm);
     if(k==72)col+=vec3(2.42,.77,.1)*(v==1.?1.:.53);
     if(k==34)col+=vec3(1.14,.55,.084)*(.75+.19*dawn);
@@ -387,9 +437,15 @@ void main(){
         float intensity=k==4?smoothstep(.081,.16,nv):1.;
         col=mix(col,strip,rimGain*line*intensity*(k==4?.91:k==8?.63:.87));
     }
+    if(k==18&&finishKind<95){
+        // The cast's warm back-rim, softer, on rounded props only.
+        vec3 strip=mix(mix(vec3(1.39,1.159,.758),vec3(1.73,1.051,.419),dawn),vec3(.574,1.23,1.84),storm);
+        col=mix(col,strip,.42*rimGain*line*rounded);
+    }
     vec3 haze=mix(mix(air,vec3(1.,.745,.671),dawn*.69),vec3(.157,.261,.489),storm);
     haze=mix(haze,mix(vec3(.614,.645,1.),vec3(.214,.245,.521),storm),snowShade*.91);
-    col=mix(col,haze,mix(fog,1.-exp(-.014*dist),storm));
+    haze=mix(haze,lookHaze.rgb,lookHaze.a*(1.-.5*snowShade));
+    col=mix(col,haze,mix(fog,1.-exp(-.014*lookFog*dist),storm));
     if(k==20||k==24){
         col+=snowShade*vec3(-.044,-.026,.065)*dawn;
     }
@@ -406,8 +462,13 @@ void main(){
         col*=1.-vec3(.98,.891,.61)*occlusion;
     }
     if(k==90){
-        int rgb=int(seedValue);
+        int rgb=int(abs(seedValue));
         col=2.4*vec3((rgb>>16)&255,(rgb>>8)&255,rgb&255)/255.;
+    }
+    if(finishKind==99){
+        // Soft emissive for shades, screens and lit signs. Holds its color in every light.
+        int rgb=int(abs(seedValue));
+        col=vec3((rgb>>16)&255,(rgb>>8)&255,rgb&255)/255.*(1.02+.42*nv);
     }
     color=vec4(col,dist);
     if(trace){

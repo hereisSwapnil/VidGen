@@ -1,0 +1,21 @@
+{
+  "topic": "A locksmith is paid double at midnight to open a door that is not the customer's.",
+  "source": "original fiction",
+  "audience": "teens and adults, tense with a dry laugh",
+  "target_seconds": 100,
+  "hard_limit": false,
+  "style": "night thriller on one apartment landing, warm lamp against cold blue, three humans",
+  "format": "vertical",
+  "language": "en",
+  "voice": "af_heart",
+  "speed": 0.95,
+  "captions": "phrases",
+  "music": 0.4,
+  "effects": true,
+  "tail": 3.4,
+  "delivery": "master and editable project",
+  "review": "agent",
+  "confirmed": true,
+  "proof_shot": "key-ecu",
+  "ending_shot": "key-ecu"
+}

@@ -4,13 +4,14 @@ import numpy as np
 
 from .. import props
 from ..asset_geometry import Frame, paint
-from ..core import V, roll
+from ..core import V, roll, rot
 from ..details import (
     BLUE,
     GOLD,
     GREEN,
     INK,
     RED,
+    SKY,
     STEEL,
     WHITE,
     WOOD,
@@ -92,17 +93,31 @@ def fault_line_model(m, o, *, yaw=0, scale=1, color=WOOD, slip=0.44):
 def volcano_model(m, o, *, yaw=0, scale=1, color=WOOD):
     """Nature · Truncated cone with lava-filled crater."""
     f = Frame(m, o, yaw, scale)
-    f.cylinder((0, 0, 0), 1.8, 1.88, color, top=0.52)
-    f.cylinder((0, 1.87, 0), 0.48, 0.026, RED)
+    u = np.linspace(0, 1, 12)
+    radius = 1.8 - 1.28 * u**0.62
+    f.turned((0, 0, 0), np.concatenate(([0.001], radius, [0.44, 0.3, 0.001])),
+             np.concatenate(([0], 1.88 * u, [1.86, 1.72, 1.7])), color, n=40)
+    f.torus((0, 1.88, 0), 0.5, 0.06, color, axis=(0, 1, 0))
+    f.ball((0, 1.76, 0), (0.42, 0.06, 0.42), RED, finish="glow")
+    f.ball((0, 1.79, 0), (0.24, 0.05, 0.24), GOLD, finish="glow")
     for i in range(5):
         a = i * 1.26
-        f.line(
-            (0.51 * sin(a), 1.89, 0.51 * cos(a)),
-            (1.32 * sin(a), 0.73, 1.32 * cos(a)),
-            0.04,
-            GOLD,
-            glow=True,
+        steps = np.linspace(0, 0.62 + 0.1 * (i % 3), 6)
+        wobble = a + 0.12 * np.sin(5 * steps + i)
+        r = 1.8 - 1.28 * (1 - steps) ** 0.62 + 0.02
+        f.tube(
+            [(r[j] * sin(wobble[j]), 1.88 * (1 - steps[j]) + 0.01, r[j] * cos(wobble[j]))
+             for j in range(6)],
+            [0.07, 0.06, 0.055, 0.05, 0.04, 0.02],
+            GOLD if i % 2 else "#ff7a1f",
+            axis=(0, 1, 0),
+            samples=14,
+            finish="glow",
         )
+    for i in range(7):
+        a = i * 0.9 + 0.3
+        f.ball((1.72 * sin(a), 0.1, 1.72 * cos(a)), (0.2, 0.13, 0.17), "#5b3a2a", rot(a))
+    return {"crater": f.point((0, 1.9, 0))}
 
 
 def seismograph(m, o, *, yaw=0, scale=1, color=RED):
@@ -133,11 +148,24 @@ def telescope(m, o, *, yaw=0, scale=1, color=BLUE):
     """Nature · Tripod-mounted observing tube."""
     f = Frame(m, o, yaw, scale)
     for i in range(3):
-        f.line(
-            (0.74 * sin(i * 2.1), 0, 0.74 * cos(i * 2.1)), (0, 1.43, 0), 0.051, STEEL
-        )
-    f.line((0, 1.16, -0.72), (0, 1.91, 0.95), 0.228, color)
-    f.ball((0, 1.91, 0.95), (0.228, 0.22, 0.09), INK)
+        foot = (0.74 * sin(i * 2.1), 0.04, 0.74 * cos(i * 2.1))
+        f.capsule(foot, (0, 1.36, 0), 0.04, STEEL, r2=0.055, finish="metal")
+        f.ball(foot, (0.07, 0.04, 0.07), INK)
+    f.drum((0, 1.42, 0), 0.13, 0.2, INK, axis=(0, 1, 0), n=18)
+    axis = V(0, 0.75, 1.67)
+    axis = axis / np.linalg.norm(axis)
+    mid = V(0, 1.6, 0.1)
+    f.drum(mid, 0.2, 1.75, color, axis=axis, bevel=0.1)
+    f.drum(mid + axis * 0.93, 0.235, 0.34, color, axis=axis, bevel=0.08)
+    f.drum(mid + axis * 1.1, 0.2, 0.02, SKY, axis=axis, bevel=0.02)
+    for k in (-0.5, 0.45):
+        f.drum(mid + axis * k, 0.212, 0.07, STEEL, axis=axis, finish="metal", bevel=0.05)
+    f.drum(mid - axis * 0.97, 0.1, 0.3, INK, axis=axis)
+    f.drum(mid - axis * 1.14, 0.075, 0.1, STEEL, axis=axis, finish="metal")
+    side = V(0.26, 0.1, 0)
+    f.drum(mid + side + axis * 0.1, 0.05, 0.6, INK, axis=axis)
+    f.capsule(mid + V(0.14, 0.02, 0), mid + side, 0.025, STEEL)
+    return {"eyepiece": f.point(mid - axis * 1.2), "lens": f.point(mid + axis * 1.11)}
 
 
 def weather_instrument(m, t, o, *, yaw=0, scale=1, color=GOLD):

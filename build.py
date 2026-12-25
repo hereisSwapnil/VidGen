@@ -46,12 +46,20 @@ EXTRAS = {
     "examples/scarf/scene.py",
     "examples/santa/scene.py",
     "examples/packs/scene.py",
+    "examples/longform/brief.json",
+    "examples/longform/story.json",
+    "examples/longform/plan.md",
+    "examples/longform/scene.py",
 }
+OPTIONAL = set()
 
 
 def package_files():
-    for rel in sorted(ROOT_FILES | EXTRAS):
+    for rel in sorted(ROOT_FILES | EXTRAS | OPTIONAL):
         path = SOURCE / rel
+        if rel in OPTIONAL and not path.exists():
+            print(f"Not packaged, file absent: {rel}")
+            continue
         if not path.is_file() or path.is_symlink() or path.resolve() != path:
             raise ValueError(f"Missing or linked distribution file: {rel}")
         yield path

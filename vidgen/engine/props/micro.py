@@ -3,7 +3,7 @@ from math import cos, pi, sin
 import numpy as np
 
 from ..asset_geometry import Frame, paint
-from ..core import V, roll
+from ..core import V, roll, rot
 from ..details import (
     GOLD,
     GREEN,
@@ -27,15 +27,11 @@ def petri_dish(m, o, *, yaw=0, scale=1, color=SKY):
 def water_droplet(m, o, *, yaw=0, scale=1, color=SKY):
     """Micro · Tapered droplet with reflective highlight."""
     f = Frame(m, o, yaw, scale)
-    m.shape(
-        f.point((0, 0, 0)),
-        np.array([0.01, 0.34, 0.47, 0.43, 0.19, 0.01]) * scale,
-        np.array([0, 0.12, 0.4, 0.65, 1, 1.4]) * scale,
-        *paint(color),
-        f.axes,
-        36,
-    )
-    f.ball((-0.21, 0.59, 0.38), (0.066, 0.134, 0.033), WHITE)
+    u = np.linspace(0, np.pi, 22)
+    f.turned((0, 0, 0), (0.61 * np.sin(u) * np.sin(u / 2) ** 0.9 + 0.002)[::-1],
+             (1.4 * (0.5 + 0.5 * np.cos(u)) ** 0.8)[::-1], color, n=36)
+    f.ball((-0.2, 0.52, 0.36), (0.06, 0.13, 0.03), WHITE, rot(-0.5))
+    f.ball((-0.13, 0.33, 0.4), 0.03, WHITE)
 
 
 def ice_crystal(m, o, *, yaw=0, scale=1, color=SKY):

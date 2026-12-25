@@ -14,20 +14,39 @@ from ..details import (
     WOOD,
 )
 from .explainer import _room
+from . import kit
 
 
 def bedroom(m, o, *, yaw=0, scale=1, color=BLUE):
     """Habits · Bed, bedside alarm and window."""
-    f = Frame(m, o, yaw, scale)
     f = _room(m, o, yaw, scale, WHITE)
-    f.box((0, 0.51, -0.61), (3.97, 1.02, 5.29), WOOD)
-    f.box((0, 1.11, -0.61), (4, 0.21, 5.31), WHITE)
-    f.box((0, 1.3, 0.05), (4, 0.16, 4.04), color)
+    kit.rug(f, (0, 1.4), (6.4, 3.2), kit.shade(color, 0.45))
+    # bed: frame, headboard, mattress, folded duvet and pillows
+    f.box((0, 0.51, -0.61), (3.97, 1.02, 5.29), WOOD, finish="wood")
+    f.box((0, 1.5, -3.2), (4.3, 3.0, 0.24), WOOD, finish="wood")
+    f.box((0, 1.6, -3.06), (3.7, 2.3, 0.1), kit.shade(color, 0.3), finish="fabric")
+    f.box((0, 1.11, -0.61), (4, 0.21, 5.31), WHITE, finish="fabric")
+    f.box((0, 1.3, 0.05), (4, 0.16, 4.04), color, finish="fabric")
+    f.box((0, 1.4, -1.75), (4.04, 0.14, 0.7), kit.shade(color, 0.5), finish="fabric")
     for d in (-1, 1):
-        f.ball((d * 0.94, 1.35, -2.56), (0.82, 0.21, 0.51), WHITE)
+        f.ball((d * 0.94, 1.35, -2.56), (0.82, 0.21, 0.51), WHITE, finish="fabric")
     f.place(props.table, (-3.5, 0, -2.26), 0.74)
     f.place(props.alarm_clock, (-3.5, 1.11, -2.26))
-    f.box((2, 3, -3.75), (3, 2.36, 0.13), SKY)
+    # window with a view, curtains, bedside lamp, wardrobe and a plant
+    f.box((2, 3, -3.75), (3, 2.36, 0.13), SKY, finish="lit")
+    f.box((2, 2.05, -3.72), (3, 0.5, 0.14), "#7cc47a", finish="lit")
+    for x, w, h in ((2, 3.2, 0.12), (2, 0.08, 2.4)):
+        f.box((x, 3, -3.66), (w, h, 0.1), WHITE)
+    for y in (1.82, 4.18):
+        f.box((2, y, -3.64), (3.3, 0.12, 0.16), WHITE)
+    for d in (-1, 1):
+        f.box((2 + d * 1.75, 2.9, -3.58), (0.5, 2.9, 0.1), kit.shade(color, 0.2), finish="fabric")
+    f.box((4.9, 2.0, -3.3), (1.8, 4.0, 1.1), WOOD, finish="wood")
+    for d in (-1, 1):
+        f.box((4.9 + d * 0.44, 2.0, -2.74), (0.8, 3.7, 0.04), kit.shade(WOOD, 0.12), finish="wood")
+        f.ball((4.9 + d * 0.1, 2.0, -2.7), 0.05, GOLD, finish="metal")
+    kit.lamp(f, (-5.0, 0, -3.1), 3.3)
+    kit.plant(f, (5.2, 0, -1.3), 1.5)
 
 
 def home_office(m, o, *, yaw=0, scale=1, color=GREEN):

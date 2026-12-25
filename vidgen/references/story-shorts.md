@@ -1,26 +1,38 @@
-# Directing a narrative Short
+# Short structures · 15 to 60 seconds
 
-Use this before the first voice audition. Six different channels supplied six useful structures. Each is an option, never a target for all videos. The times are approximate listening and viewing landmarks. The reference stories are examples of presentation. Verify every factual premise independently, especially safety claims, legal outcomes, numbers and contact details.
+Use this when the creator asks for a short. For 90 seconds or more use [long-form stories](story-longform.md), which is the default. A short has room for one question, one turn and one payoff. Do not compress a long-form beat sheet into it. Pick a smaller story.
 
-## Choose by what the audience is waiting to learn
+Budgets from [runtime](runtime.md): 30 seconds is 7 to 9 beats and 65 to 80 words. 60 seconds is 14 to 16 beats and 135 to 155 words.
 
-| Dramatic question | Write the beats in this order | Voice, picture and sound | End when… |
-|---|---|---|---|
-| Why does a familiar system look wrong? [Rail](https://www.youtube.com/shorts/I1BPcmIJXvk) | Name the suspicion as a claim. Change one part. Follow the obstruction inside, then outside. Restore the original layout. | Skeptical host becomes a guide. Repeat a short verb for successive failures. Cut from eye level to the same overhead map twice. Let a location sound announce the change of scale. | Both map states are legible and the most important remaining objection is answered. |
-| Can I escape? [Sand](https://www.youtube.com/shorts/kB2gbVIyzi4) | Put “you” in an ordinary action. Worsen it visibly. Let instinct fail. Reveal the hidden interaction. Change the movement and show the result. | Urgent linked phrases. Slow at the precise motor verb. Show a profile, a cutaway and the same profile. Tie Foley to resistance and release. | The body is visibly clear of danger. Skip the recap if the action proves it. |
-| Why would anyone make that deal? [Plot](https://www.youtube.com/shorts/CfINXGlRXZ4) | Give away the surprising outcome. Withhold how. Plant a trivial object, ridicule it, repeat the ritual, let a challenger force the object into use. | Storyteller voices both sides briefly. Hold the set while time changes its contents. Use a small recurring timbre for the object. | A throwaway joke returns with a second meaning after the explanation. |
-| How bad can this day get? [Bonus](https://www.youtube.com/shorts/mF3L8KsP2Ac) | Personal win → immediate cost → related smaller losses → shared failure → unexpected kindness → return of the original system. | Underplay in first person. Place the absurd unit or bureaucratic word last. Hold the listener’s face. Keep room tone, save a loud interruption for the physical gag. | The opening absurdity becomes a recurring consequence. Leave space after it. |
-| Will someone challenge the demand? [Delivery](https://www.youtube.com/shorts/MgZ2RHD59QY) | Demand → plausible pressure → near compliance → witness asks for evidence → opponent answers → behavior changes. | Cast different intentions. Cut on who now has leverage. Show the disputed line at reading size. Give a phone or paper sound the job of interrupting. | The decision changes on screen. Only then add a verified exception and a relevant audience action. |
-| Why would the obvious response fail? [Flash](https://www.youtube.com/shorts/6cMzbwsmDsQ) | Contradict instinct, introduce a deadline, test two impulses, make a different choice visible, put it in a second context. | Direct measured address. Separate commands from explanations. Reuse a spatial anchor and a clock motif. Let the final verdict breathe. | A second situation tests the same idea. An anecdote alone cannot establish the rule. |
+## What a short still owes the viewer
+
+- **Hook inside 2 seconds.** The first frame locates the problem. The first sentence adds a stake or a question.
+- **One turn.** The lead changes tactic, or an early detail changes meaning. Place it at about 60 percent.
+- **One plant, one payoff.** Show the deciding object before the viewer needs it.
+- **A last line of 6 words or fewer** and a final image that reads muted.
+- **Coverage.** A new shot every 2 to 4 seconds. One wide to place us, one close-up on the turn. Name a shot, expression and action per beat as in [writing for the screen](story-longform.md#writing-for-the-screen).
+
+## Choose by what the viewer is waiting to learn
+
+| Dramatic question | Beats in order | Voice, picture and sound | End when |
+| --- | --- | --- | --- |
+| Why does this familiar thing look wrong? | State the suspicion as a claim. Change one part. Follow the failure inside, then outside. Restore the original. | Sceptic becomes guide. Cut from eye level to the same top-down view twice. Let a location sound announce the change of scale. | Both states are legible and the strongest objection is answered. |
+| Can I get out of this? | Put "you" in an ordinary action. Worsen it visibly. Let instinct fail. Reveal the hidden interaction. Change the movement and show the result. | Urgent linked phrases that slow at the exact verb. Profile, cutaway, same profile. Tie effects to resistance and release. | The body is visibly clear. Skip the recap. |
+| Why would anyone make that deal? | Give away the surprising outcome. Withhold how. Plant a trivial object, let it be mocked, repeat the ritual, let a challenger force the object into use. | One storyteller voices both sides. Hold the set while time changes its contents. A small recurring sound for the object. | The throwaway detail returns with a second meaning. |
+| How bad can this day get? | Personal win, immediate cost, related smaller losses, shared failure, unexpected kindness, return of the first problem. | Underplay in first person. Put the absurd word last. Hold the face. Save one loud interruption for the physical gag. | The opening absurdity becomes a recurring consequence. Leave room after it. |
+| Will someone challenge the demand? | Demand, plausible pressure, near compliance, a witness asks for evidence, the opponent answers, behaviour changes. | Cast different intentions. Cut on who holds the advantage. Show the disputed line at reading size. A phone or paper sound interrupts. | The decision changes on screen. |
+| Why would the obvious response fail? | Contradict instinct, add a deadline, test two impulses, make a different choice visible, repeat it in a second setting. | Measured direct address. Separate commands from reasons. Reuse one spatial anchor and a clock. Let the verdict breathe. | A second situation tests the same idea. One anecdote cannot establish a rule. |
+
+Verify every factual premise independently, especially safety claims, legal outcomes, numbers and contact details.
 
 ## Draft and direct
 
-1. Write the viewer’s first prediction, the exact last line and what the last frame proves. Choose an ending mode — action completed, earlier detail reinterpreted, character consequence or invitation. A return can be a word, relationship or changed action. Repeating frame one is optional.
-2. Draft two openings for that ending. Show the dispute or physical change in the first breath. Check the opening with sound muted and with picture hidden. The first frame should locate the problem. The first sentence should add stakes or a question.
-3. Give each beat one new fact. Write “so” or “but” between adjacent beats, then remove connective words that sound mechanical. At the apparent answer, ask what a skeptical listener would still object to. Demonstrate that objection only if it changes the ending.
-4. Assign the information to a channel. Speech carries motive or consequence. Picture proves scale, identity or change. Sound announces a cause, a location or a reversal. Captions carry the complete English meaning. Pause the animatic immediately before the answer and record what can already be guessed. Move spoilers in signs, subtitles or Foley.
-5. For Hindi/Hinglish, write the spoken register first. Try the objection aloud in the character’s own words. Keep technical English where the listener would use it. Direct one thought per breath, stressing the operative verb or price. For dry comedy, audition the same punch line both emphasized and flat, with the same preceding silence. Choose by listening. Never derive speed from subtitle updates.
-6. Record actual word times, then block anticipation → contact → reaction. Hold a proof insert long enough for a cold reader to repeat the important detail on a phone. Return to a familiar angle so the changed state is obvious. If the quiet take works better, remove the music under that line. Avoid automatic whooshes on cuts.
-7. Compare the last ten seconds with and without a prompt. Keep a question only when a viewer can answer from experience and the dramatic answer has already landed. Test the last syllable, last readable frame and transition back to frame one in the encoded file.
+1. Write the viewer's first prediction, the exact last line and what the last frame proves. Choose the ending mode: action completed, early detail reinterpreted, or a consequence for the character.
+2. Draft two openings for that ending. Check each with the sound off and with the picture hidden. Keep the one whose promise the ending keeps.
+3. Give each beat one new fact. Put "so" or "but" between adjacent beats. At the apparent answer, ask what a sceptic would still object to. Stage that objection only if it changes the ending.
+4. Assign information to a channel. Speech carries motive or consequence. Picture proves scale, identity or change. Sound announces a cause or a reversal. Pause the animatic just before the answer and note what can already be guessed. Move spoilers out of signs, captions and effects.
+5. For dry comedy, audition the punch line both stressed and flat with the same silence before it. Choose by ear.
+6. Record, then block anticipation, contact and reaction on the measured word times. Hold a proof insert long enough for a cold viewer to repeat the detail. Return to a familiar angle so the changed state is obvious. Avoid automatic whooshes on cuts.
+7. Run rubric items 1, 2, 3, 6, 8, 9, 10 and 12 from the [long-form rubric](story-longform.md#self-review-rubric). Test the last syllable and last readable frame in the encoded file.
 
-Use the [episode record](../templates/episode.md) to record decisions. For physical staging, see [the engine workflow](animation-engine.md). Keep the established caption, voice and playback checks.
+Record decisions in the [episode record](../templates/episode.md). For staging see the [director's guide](animation-engine.md).

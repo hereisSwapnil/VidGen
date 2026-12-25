@@ -102,28 +102,37 @@ def seatbelt(m, o, *, yaw=0, scale=1, color=INK):
 def tray_table(m, o, *, yaw=0, scale=1, color=STEEL):
     """Aviation · Fold-down tray with cup recess and hinges."""
     f = Frame(m, o, yaw, scale)
-    f.box((0, 0.1, 0), (1.15, 0.065, 0.76), color)
-    f.ball((0.35, 0.136, 0), (0.139, 0.01, 0.139), INK)
+    f.rbox((0, 0.1, 0), (1.15, 0.065, 0.76), color, radius=0.03)
+    f.rbox((0, 0.137, 0), (1.05, 0.012, 0.66), "#a9c2cf", radius=0.006)
+    f.torus((0.35, 0.142, 0), 0.14, 0.014, color, axis=(0, 1, 0))
+    f.ball((0.35, 0.14, 0), (0.13, 0.008, 0.13), INK)
+    f.rbox((0, 0.1, 0.385), (0.2, 0.05, 0.03), INK, radius=0.014)
     for d in (-1, 1):
-        f.line((d * 0.51, 0.1, -0.25), (d * 0.51, 0.58, -0.5), 0.032, INK)
+        f.capsule((d * 0.53, 0.1, -0.3), (d * 0.53, 0.58, -0.5), 0.03, INK)
+        f.drum((d * 0.53, 0.1, -0.3), 0.05, 0.07, INK, n=14)
+        f.drum((d * 0.53, 0.58, -0.5), 0.05, 0.07, INK, n=14)
+    return {"top": f.point((0, 0.145, 0)), "cup": f.point((0.35, 0.145, 0))}
 
 
 def oxygen_mask(m, o, *, yaw=0, scale=1, color=GOLD):
     """Aviation · Drop mask with hose and elastic loop."""
     f = Frame(m, o, yaw, scale)
-    f.cylinder((0, 0, 0), 0.35, 0.41, color, top=0.127)
-    f.path([(0, 0.4, 0), (0.12, 0.75, 0), (0.25, 1.2, 0), (0.1, 1.62, 0)], 0.036, STEEL)
-    f.path(
-        [
-            (-0.28, 0.1, 0),
-            (-0.48, 0.29, -0.5),
-            (0, 0.42, -0.74),
-            (0.48, 0.29, -0.5),
-            (0.28, 0.1, 0),
-        ],
+    f.turned((0, 0, 0), [0.3, 0.35, 0.34, 0.26, 0.15, 0.11, 0.001],
+             [0.03, 0, 0.1, 0.27, 0.38, 0.43, 0.44], color, n=28)
+    f.torus((0, 0.02, 0), 0.33, 0.03, color, axis=(0, 1, 0), flat=0.8)
+    f.drum((0, 0.46, 0), 0.07, 0.07, WHITE, axis=(0, 1, 0), n=14)
+    f.drum((0.27, 0.2, 0), 0.06, 0.04, WHITE, axis=(1, 0.5, 0), n=14)
+    f.tube([(0, 0.46, 0), (0.1, 0.75, 0), (0.24, 1.2, 0), (0.1, 1.62, 0)], 0.036, STEEL,
+           samples=20)
+    f.tube(
+        [(-0.31, 0.1, 0), (-0.48, 0.29, -0.5), (0, 0.42, -0.74), (0.48, 0.29, -0.5),
+         (0.31, 0.1, 0)],
         0.018,
         INK,
+        axis=(0, 1, 0),
+        samples=24,
     )
+    return {"grip": f.point((0, 0.2, 0)), "hose": f.point((0.1, 1.62, 0))}
 
 
 def overhead_bin(m, o, *, yaw=0, scale=1, color=WHITE):

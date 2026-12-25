@@ -1,7 +1,8 @@
 """Portable props. The origin is the center of the supporting surface."""
 
+from ..asset_geometry import hold as hold
 from ..asset_geometry import paint, tube
-from ..core import V, rot
+from ..core import V, rot, soften
 
 
 def gift(m, o, *, yaw=0, size=(0.59, 0.53, 0.54), color="#009889", ribbon="#ffcc3d"):
@@ -38,8 +39,10 @@ def gift_sack(m, o, *, yaw=0, color="#086653", cord="#ffbf36"):
     cloth, tie = paint(color), paint(cord)
     m.shape(
         o,
-        [0.005, 0.32, 0.41, 0.44, 0.388, 0.14, 0.114, 0.246, 0.01],
-        [0, 0.012, 0.15, 0.405, 0.67, 0.89, 0.95, 1.123, 1.128],
+        *soften(
+            [0.005, 0.32, 0.41, 0.44, 0.388, 0.14, 0.114, 0.246, 0.01],
+            [0, 0.012, 0.15, 0.405, 0.67, 0.89, 0.95, 1.123, 1.128],
+        ),
         *cloth,
         R,
         depth=0.91,
@@ -200,3 +203,58 @@ from .micro import petri_dish as petri_dish
 from .micro import water_droplet as water_droplet
 from .micro import ice_crystal as ice_crystal
 # end micro
+
+# everyday assets
+from .everyday import mug as mug
+from .everyday import water_bottle as water_bottle
+from .everyday import backpack as backpack
+from .everyday import ball as ball
+from .everyday import door_key as door_key
+from .everyday import envelope as envelope
+from .everyday import umbrella as umbrella
+from .everyday import balloon as balloon
+from .everyday import photo_camera as photo_camera
+from .everyday import guitar as guitar
+from .everyday import trophy as trophy
+from .everyday import coin as coin
+from .everyday import cash_stack as cash_stack
+from .everyday import piggy_bank as piggy_bank
+from .everyday import table_lamp as table_lamp
+from .everyday import bed as bed
+from .everyday import door as door
+from .everyday import house_window as house_window
+from .everyday import bookshelf as bookshelf
+from .everyday import potted_plant as potted_plant
+from .everyday import picture_frame as picture_frame
+from .everyday import tree as tree
+from .everyday import bush as bush
+from .everyday import flower as flower
+from .everyday import park_bench as park_bench
+from .everyday import street_light as street_light
+from .everyday import sign_post as sign_post
+from .everyday import traffic_light as traffic_light
+from .everyday import picket_fence as picket_fence
+from .everyday import campfire as campfire
+from .everyday import apple as apple
+from .everyday import burger as burger
+from .everyday import pizza_slice as pizza_slice
+from .everyday import birthday_cake as birthday_cake
+from .everyday import ice_cream as ice_cream
+from .everyday import wrench as wrench
+from .everyday import screwdriver as screwdriver
+from .everyday import hammer as hammer
+from .everyday import crowbar as crowbar
+from .everyday import lock_pick as lock_pick
+from .everyday import flashlight as flashlight
+from .everyday import toolbox as toolbox
+from .everyday import duffel_bag as duffel_bag
+from .everyday import boots as boots
+from .everyday import banknotes as banknotes
+from .everyday import dropped_phone as dropped_phone
+# end everyday
+
+# animal companions
+from .creatures import dog as dog
+from .creatures import cat as cat
+from .creatures import songbird as songbird
+# end animals

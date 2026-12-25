@@ -3,6 +3,8 @@
 from math import sin, cos, pi
 from ..asset_geometry import Frame
 from .. import props
+from . import kit
+from .kit import Set, shade
 
 DARK = "#273954"
 PALE = "#e5eff3"
@@ -11,8 +13,9 @@ GOLD = "#f7ad36"
 
 
 def _room(m, o, yaw, scale, color):
-    f = Frame(m, o, yaw, scale)
-    f.box((0, -0.12, 0), (12, 0.24, 8), "#a0b5bf")
+    f = Set(m, o, yaw, scale)
+    f.box((0, -0.12, 0), (12, 0.24, 8), "#a0b5bf", finish="gloss")
+    f.box((0, -0.16, 0), (12.3, 0.2, 8.3), "#5d7586")
     # Shallow grout and an inset lighting rail keep the stage floor at Y=0.
     for x in range(-5, 6, 2):
         f.box((x, 0.001, -0.02), (0.014, 0.002, 7.86), "#819baa")
@@ -28,9 +31,18 @@ def _room(m, o, yaw, scale, color):
             glow=True,
         )
     f.box((0, 2.6, -4), (12, 5.2, 0.16), color)
+    # A dado band and rail break up the wall. Short wing walls close both corners
+    # so an angled camera still has a background, and the front stays open.
+    f.box((0, 0.93, -3.913), (11.3, 1.2, 0.016), shade(color, -0.12))
+    f.box((0, 1.56, -3.9), (11.3, 0.07, 0.05), shade(color, 0.35))
     f.box((0, 0.17, -3.88), (12, 0.34, 0.09), DARK)
     for x in (-5.7, 5.7):
         f.box((x, 2.6, -3.79), (0.34, 5.2, 0.3), DARK)
+    for d in (-1, 1):
+        f.box((d * 5.94, 2.6, -2.72), (0.12, 5.2, 2.4), shade(color, -0.07))
+        f.box((d * 5.86, 0.17, -2.72), (0.07, 0.34, 2.4), DARK)
+        f.box((d * 5.94, 5.08, -2.72), (0.2, 0.21, 2.44), DARK, finish="metal")
+        f.box((d * 5.94, 2.6, -1.48), (0.22, 5.2, 0.14), DARK)
     return f
 
 
@@ -144,24 +156,28 @@ def warehouse(m, o, *, yaw=0, scale=1, color="#8d9eaa"):
 
 def city_street(m, o, *, yaw=0, scale=1, color="#484e60"):
     """Outdoors · Road at ground level. Sidewalk rises 0.18 units."""
-    f = Frame(m, o, yaw, scale)
-    f.box((0, -0.1, 0), (16, 0.2, 10), color)
+    f = Set(m, o, yaw, scale)
+    f.box((0, -0.1, 0), (16, 0.2, 10), color, finish="ground")
     f.box((0, 0.09, -2.8), (16, 0.18, 4.4), PALE)
+    f.box((0, 0.1, -0.56), (16, 0.2, 0.12), "#b9c6cc")
+    for x in range(-7, 8):
+        f.box((x, 0.181, -1.7), (0.016, 0.004, 2.2), "#c3d2d8")
     for x in range(-7, 8, 2):
         f.box((x, 0.008, 2.2), (1.18, 0.016, 0.11), PALE)
-    for x, h, c in zip(
-        (-6, -2, 2, 6), (6, 8, 5, 7), ("#cc7056", TEAL, "#d5a05b", "#617fa1")
+    for i in range(5):  # crossing
+        f.box((-3.9, 0.008, 0.2 + 0.86 * i), (1.7, 0.016, 0.44), PALE)
+    # Row of fronts at 0.42 of cast-scale blocks: windows on every face, cornices, shops.
+    block = Set(m, f.point((0, 0.18, -3.82)), yaw, scale * 0.42)
+    for i, (x, h, c, shop) in enumerate(
+        zip((-6, -2, 2, 6), (6, 8, 5, 7), ("#cc7056", TEAL, "#d5a05b", "#617fa1"), ("#2f6f62", None, "#c8553d", GOLD))
     ):
-        f.box((x, 0.18 + h / 2, -3.82), (3.92, h, 2.35), c)
-        f.box((x, 1.34, -2.58), (1.32, 2.32, 0.14), DARK)
-        for dx in (-1.12, 0, 1.12):
-            for y in range(3, h):
-                f.box(
-                    (x + dx, y, -2.6), (0.78, 0.66, 0.12), GOLD if y % 3 == 0 else DARK
-                )
-    for x in (-5, 5):
-        f.line((x, 0.18, -1), (x, 4, -1), 0.072, DARK)
-        f.ball((x, 4, -1), 0.29, GOLD)
+        kit.building(block, (x / 0.42, 0, 0), (3.92 / 0.42, h / 0.42, 2.35 / 0.42), c, seed=i, shop=shop, lit=0.3, roof=DARK)
+    for i, x in enumerate((-5, 5)):
+        kit.street_lamp(f, (x, 0.18, -0.9), 3.6, color=DARK, light="#ffe9b0", arm=0.6, yaw=-pi / 2)
+    for i, x in enumerate((-1.2, 2.9)):
+        f.box((x, 0.3, -0.95), (0.7, 0.24, 0.7), "#8a8f96")
+        kit.tree(f, (x, 0.36, -0.95), 3.4, "#57a14c", seed=i + 4)
+    f.turned((0.9, 0.18, -0.8), [0.001, 0.11, 0.09, 0.09, 0.12, 0.06, 0.001], [0, 0, 0.05, 0.32, 0.37, 0.47, 0.49], "#d9453b", finish="gloss", sides=12)
 
 
 def indoor_studio(m, o, *, yaw=0, scale=1, color="#476483"):

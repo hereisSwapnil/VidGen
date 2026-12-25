@@ -12,6 +12,8 @@ def _place(m, air, o, axes, scale, opacity):
         row[:, :3] = o + scale * (row[:, :3] @ axes.T)
         row[:, 3] *= scale
         row[:, 4] *= opacity
+        if row.shape[1] > 9:  # streak and beam axes turn and scale with the frame
+            row[:, 7:10] = scale * (row[:, 7:10] @ axes.T)
         m.air.rows.append(row)
 
 

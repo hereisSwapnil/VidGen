@@ -2,7 +2,7 @@
 
 from math import sin, cos, pi
 from ..asset_geometry import Frame
-from ..core import roll
+from ..core import roll, soften, tilt
 
 INK = "#203249"
 PAPER = "#fff3d8"
@@ -15,11 +15,14 @@ STEEL = "#90aaba"
 def table(m, o, *, yaw=0, scale=1, color="#bf7644"):
     """Furniture · Worktop with steel legs. Place objects at top."""
     f = Frame(m, o, yaw, scale)
-    f.box((0, 1.43, 0), (3, 0.14, 1.45), color, finish="wood")
+    f.rbox((0, 1.43, 0), (3, 0.14, 1.45), color, radius=0.05, finish="wood")
+    f.rbox((0, 1.31, 0), (2.7, 0.12, 1.18), INK, radius=0.03)
     for x in (-1.32, 1.32):
         for z in (-0.56, 0.56):
-            f.box((x, 0.68, z), (0.12, 1.36, 0.12), INK, finish="metal")
-            f.box((x, 0.065, z), (0.132, 0.13, 0.132), STEEL, finish="metal")
+            f.rbox((x, 0.68, z), (0.12, 1.36, 0.12), INK, radius=0.04, finish="metal")
+            f.rbox((x, 0.05, z), (0.15, 0.1, 0.15), STEEL, radius=0.04, finish="metal")
+    for z in (-0.56, 0.56):
+        f.rbox((0, 0.3, z), (2.6, 0.06, 0.06), INK, radius=0.025, finish="metal")
     return {"top": f.point((0, 1.5, 0))}
 
 
@@ -27,37 +30,46 @@ def desk(m, o, *, yaw=0, scale=1, color="#e0a161"):
     """Furniture · Three drawers and an open knee space left of center."""
     f = Frame(m, o, yaw, scale)
     result = f.place(table, (0, 0, 0), color=color)
-    f.box((0.97, 0.68, 0), (0.88, 1.36, 1.3), INK)
+    f.rbox((0.97, 0.68, 0), (0.88, 1.36, 1.3), INK, radius=0.05)
     for y in (0.27, 0.69, 1.11):
-        f.box((0.97, y, 0.66), (0.8, 0.38, 0.04), color, finish="wood")
-        f.box((0.97, y + 0.08, 0.7), (0.32, 0.04, 0.06), INK)
+        f.rbox((0.97, y, 0.655), (0.8, 0.38, 0.05), color, radius=0.025, finish="wood")
+        f.rbox((0.97, y + 0.08, 0.7), (0.32, 0.045, 0.06), INK, radius=0.02)
     return result
 
 
 def chair(m, o, *, yaw=0, scale=1, color="#218698"):
     """Furniture · Padded seat faces +Z. Seat anchor at cushion top."""
     f = Frame(m, o, yaw, scale)
-    for x in (-0.4, 0.4):
-        for z in (-0.38, 0.38):
-            f.box((x, 0.41, z), (0.085, 0.82, 0.085), INK)
-        f.box((x, 1.3, -0.38), (0.08, 1, 0.08), INK)
-    f.box((0, 0.91, 0), (1.05, 0.18, 1), color, finish="fabric")
-    f.box((0, 1.66, -0.44), (1.05, 0.7, 0.15), color, finish="fabric")
+    lean = tilt(-0.1)
+    for x in (-0.42, 0.42):
+        f.rbox((x, 0.41, 0.38), (0.09, 0.82, 0.09), INK, radius=0.035)
+        f.rbox((x, 1.0, -0.47), (0.09, 2.05, 0.09), INK, tilt(-0.05), radius=0.035)
+        f.rbox((x, 0.3, -0.03), (0.05, 0.05, 0.8), INK, radius=0.02)
+    f.rbox((0, 0.82, 0), (0.96, 0.08, 0.94), INK, radius=0.035)
+    f.rbox((0, 0.92, 0.01), (1.05, 0.16, 1.0), color, radius=0.075, finish="fabric")
+    f.rbox((0, 1.62, -0.45), (1.05, 0.74, 0.16), color, lean, radius=0.075, finish="fabric")
+    f.rbox((0, 1.62, -0.535), (0.9, 0.6, 0.03), INK, lean, radius=0.015)
     for d in (-1, 1):
-        f.box((0.435 * d, 1.66, -0.364), (0.016, 0.62, 0.012), STEEL)
-    return {"seat": f.point((0, 1, 0))}
+        f.ball((0.3 * d, 1.62, -0.36), (0.03, 0.03, 0.015), STEEL)
+    return {"seat": f.point((0, 1, 0)), "back": f.point((0, 1.62, -0.36))}
 
 
 def book(m, o, *, yaw=0, scale=1, color="#a93648"):
     """Stationery · Hardback with bound spine and gold title bands."""
     f = Frame(m, o, yaw, scale)
-    f.box((0, 0.09, 0), (0.45, 0.14, 0.61), PAPER)
+    f.rbox((0.015, 0.09, 0), (0.44, 0.14, 0.6), PAPER, radius=0.012)
+    for i in range(5):
+        f.box((0.24, 0.035 + 0.027 * i, 0), (0.004, 0.003, 0.58), "#d9c9a8")
     for y in (0.01, 0.17):
-        f.box((0, y, 0), (0.49, 0.02, 0.65), color)
-    f.box((-0.23, 0.09, 0), (0.04, 0.18, 0.65), color)
-    for z in (-0.15, -0.08):
-        f.box((0.02, 0.181, z), (0.28, 0.003, 0.025), GOLD)
-    return {"top": f.point((0, 0.183, 0))}
+        f.rbox((0, y, 0), (0.5, 0.022, 0.65), color, radius=0.011)
+    f.rbox((-0.235, 0.09, 0), (0.05, 0.18, 0.65), color, radius=0.025)
+    for z in (-0.2, 0.2):
+        f.box((-0.262, 0.09, z), (0.004, 0.15, 0.02), GOLD)
+    f.rbox((0.03, 0.182, -0.05), (0.26, 0.004, 0.2), GOLD, radius=0.002)
+    for z in (0.14, 0.19):
+        f.box((0.03, 0.182, z), (0.22, 0.003, 0.022), GOLD)
+    f.box((0.12, 0.165, 0.34), (0.03, 0.004, 0.1), RED)
+    return {"top": f.point((0, 0.183, 0)), "grip": f.point((-0.23, 0.09, 0))}
 
 
 def notebook(m, o, *, yaw=0, scale=1, color=AQUA):
@@ -81,29 +93,50 @@ def pen(m, o, *, yaw=0, scale=1, color="#1960a1"):
     return {"grip": f.point((0.07, 0.024, 0))}
 
 
-def _screen(f, w, h, y, color):
-    f.box((0, y, 0), (w, h, 0.066), color)
-    f.box((0, y, 0.036), (w * 0.91, h * 0.86, 0.01), "#23527b")
+def _screen(f, w, h, y, color, lean=0, pivot=0, z=0, thick=0.066):
+    """Rounded display leaning back about its lower edge, finished on both faces."""
+    R = tilt(-lean)
+
+    def at(x, v, d):
+        return (0, pivot, z) + R @ (x, v - pivot, d)
+
+    f.rbox(at(0, y, 0), (w, h, thick), color, R, radius=min(0.045, thick * 0.48))
+    front = thick / 2 + 0.003
+    f.rbox(at(0, y, front), (w * 0.92, h * 0.88, 0.008), "#23527b", R, radius=0.004)
+    f.box(at(0, y + h * 0.36, front + 0.005), (w * 0.92, h * 0.11, 0.003), "#1b3f61", R)
     for i, a in enumerate((0.63, 0.39, 0.53)):
         f.box(
-            ((a - 0.76) * w / 2, y + h * (0.23 - 0.17 * i), 0.043),
+            at((a - 0.76) * w / 2, y + h * (0.2 - 0.17 * i), front + 0.006),
             (w * a, 0.065 * h, 0.006),
             (AQUA, PAPER, GOLD)[i],
+            R,
         )
-    return {"screen": f.point((0, y, 0.046))}
+    f.ball(at(0, y, -thick / 2), (0.06 * min(w, h), 0.06 * min(w, h), 0.006), STEEL, R)
+    return {"screen": f.point(at(0, y, front + 0.01)), "back": f.point(at(0, y, -thick / 2))}
 
 
 def smartphone(m, o, *, yaw=0, scale=1, color=INK):
     """Devices · Upright phone. Support the back or hold at screen center."""
     f = Frame(m, o, yaw, scale)
-    f.ball((0, 0.025, 0.035), 0.014, STEEL)
-    f.box((0, 0.58, -0.036), (0.19, 0.035, 0.01), STEEL)
-    return _screen(f, 0.33, 0.65, 0.325, color)
+    out = _screen(f, 0.33, 0.65, 0.325, color, thick=0.05)
+    f.rbox((0, 0.035, 0.03), (0.07, 0.012, 0.004), STEEL, radius=0.002)
+    f.rbox((-0.09, 0.56, -0.03), (0.1, 0.13, 0.016), color, radius=0.008)
+    for y in (0.585, 0.535):
+        f.ball((-0.09, y, -0.04), (0.027, 0.027, 0.008), STEEL)
+        f.ball((-0.09, y, -0.045), (0.015, 0.015, 0.005), "#0d1626")
+    f.rbox((0.168, 0.44, 0), (0.008, 0.09, 0.02), STEEL, radius=0.004)
+    f.rbox((-0.168, 0.47, 0), (0.008, 0.05, 0.02), STEEL, radius=0.004)
+    out["grip"] = f.point((0, 0.2, -0.025))
+    return out
 
 
 def tablet(m, o, *, yaw=0, scale=1, color=INK):
     """Devices · Landscape touchscreen. Screen faces +Z."""
-    return _screen(Frame(m, o, yaw, scale), 0.86, 0.59, 0.295, color)
+    f = Frame(m, o, yaw, scale)
+    out = _screen(f, 0.86, 0.59, 0.295, color, thick=0.05)
+    f.ball((-0.36, 0.52, -0.027), (0.022, 0.022, 0.006), STEEL)
+    out["grip"] = f.point((0.4, 0.295, 0))
+    return out
 
 
 def keyboard(m, o, *, yaw=0, scale=1, color=INK):
@@ -125,24 +158,35 @@ def keyboard(m, o, *, yaw=0, scale=1, color=INK):
 def mouse(m, o, *, yaw=0, scale=1, color=STEEL):
     """Devices · Optical mouse with a contrasting scroll wheel."""
     f = Frame(m, o, yaw, scale)
-    f.ball((0, 0.073, 0), (0.094, 0.073, 0.144), color)
-    f.ball((0, 0.139, -0.046), (0.014, 0.02, 0.036), INK)
+    f.turned((0, 0, 0), *soften([0.001, 0.086, 0.098, 0.1, 0.09, 0.062, 0.001],
+                                [0, 0, 0.012, 0.03, 0.062, 0.088, 0.1]),
+             color, n=40, depth=1.6, finish="gloss")
+    f.tube([(0, 0.101, 0.0), (0, 0.094, 0.07), (0, 0.068, 0.125), (0, 0.03, 0.158)], 0.005,
+           INK, axis=(1, 0, 0), samples=10, sides=6)
+    f.drum((0, 0.092, 0.075), 0.022, 0.016, INK, n=12)
+    return {"grip": f.point((0, 0.1, -0.04))}
 
 
 def laptop(m, o, *, yaw=0, scale=1, color=STEEL):
     """Devices · Open laptop. Allow clearance behind the hinge."""
     f = Frame(m, o, yaw, scale)
-    f.box((0, 0.035, 0), (1.08, 0.07, 0.72), color)
-    f.place(keyboard, (0, 0.07, -0.09))
-    f.box((0, 0.074, 0.21), (0.34, 0.009, 0.2), INK)
-    return f.place(tablet, (0, 0.07, -0.32), 1.24, color=color)
+    f.rbox((0, 0.035, 0), (1.08, 0.07, 0.72), color, radius=0.03, finish="metal")
+    f.place(keyboard, (0, 0.062, -0.09), 1, color="#3c4a5e")
+    f.rbox((0, 0.072, 0.21), (0.34, 0.006, 0.2), "#7d93a3", radius=0.003)
+    f.capsule((-0.42, 0.075, -0.35), (0.42, 0.075, -0.35), 0.022, INK)
+    out = _screen(f, 1.08, 0.72, 0.435, color, lean=0.28, pivot=0.075, z=-0.35, thick=0.04)
+    out["grip"] = f.point((0, 0.035, 0.36))
+    return out
 
 
 def monitor(m, o, *, yaw=0, scale=1, color=INK):
     """Devices · Freestanding widescreen with a weighted base."""
     f = Frame(m, o, yaw, scale)
-    f.box((0, 0.03, 0), (0.65, 0.06, 0.42), color)
-    f.box((0, 0.23, 0), (0.13, 0.4, 0.09), color)
+    f.rbox((0, 0.03, 0), (0.65, 0.06, 0.42), color, radius=0.028)
+    f.rbox((0, 0.26, -0.05), (0.13, 0.46, 0.07), color, radius=0.03)
+    f.rbox((0, 0.72, -0.07), (0.5, 0.36, 0.08), color, radius=0.035)
+    for i in range(4):
+        f.box((0, 0.64 + 0.05 * i, -0.112), (0.34, 0.018, 0.004), STEEL)
     return _screen(f, 1.54, 0.9, 0.8, color)
 
 

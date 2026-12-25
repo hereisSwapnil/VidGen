@@ -350,3 +350,20 @@ from .micro import arctic_ice as arctic_ice
 from .micro import radiation_chamber as radiation_chamber
 from .micro import boiling_water as boiling_water
 # end micro
+
+
+# Story sets at cast scale, plus depth layers for any other set.
+from .story import living_room as living_room
+from .story import kitchen as kitchen
+from .story import cafe as cafe
+from .story import park as park
+from .story import meadow as meadow
+from .story import forest_path as forest_path
+from .story import main_street as main_street
+from .story import rooftop as rooftop
+from .story import outer_space as outer_space
+from .story import campsite as campsite
+from .story import ground_plane as ground_plane
+from .story import hills_backdrop as hills_backdrop
+from .story import skyline_backdrop as skyline_backdrop
+from .story import treeline_backdrop as treeline_backdrop

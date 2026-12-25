@@ -4,7 +4,7 @@ Use `python3 run.py assets KEY --json` beside SKILL.md to retrieve the current i
 
 ## Place actors and objects
 
-Use +Y up, +Z forward, yaw in radians and a positive uniform scale. A standing adult is about 3.4 units tall. Provide the same preset to Scene.cast and pose or walk. The foot origin stays on the floor when scaled. Hand and foot overrides use world coordinates. Give repeated actors unique names and contact IDs. The role accessories move with the head or torso.
+Use +Y up, +Z forward, yaw in radians and a positive uniform scale. A standing adult is 3.25 to 3.4 units tall depending on the build. Measure with `engine.animation.head_height(spec)`. Provide the same preset to Scene.cast and pose or walk. The foot origin stays on the floor when scaled. Hand and foot overrides use world coordinates. Give repeated actors unique names and contact IDs. The role accessories move with the head or torso.
 
 ```python
 from engine.characters import pose
@@ -26,7 +26,7 @@ def animate(m, t):
 # Scene argument cast=(scientist,)
 ```
 
-Use a static builder in world and a time-dependent builder in animate. Pass elapsed shot seconds to restart motion at a cut. Animate any static builder by varying its arguments inside animate. Use color for the principal material. Use dataclasses.replace for costume and expression changes.
+Use a static builder in world and a time-dependent builder in animate. Pass elapsed shot seconds to restart motion at a cut. Animate any static builder by varying its arguments inside animate. Use color for the principal material. Use dataclasses.replace for costume and expression changes. To act a presenter rather than stand them up, use `perform` with gestures, expression cues and `talk_envelope` from the [direction guide](direction.md#acting-cookbook), and frame them with the [shot helpers](direction.md#from-storyjson-to-a-shot). Story sets, everyday props, vehicles and weather are in the [story kit](story-kit.md).
 
 The models supply geometry and placement anchors. They do not simulate collisions. Keep paths clear of furniture, leave space behind a laptop hinge and place flat signs slightly in front of the supporting wall. Desk, table and book return top. Chair returns seat. The studio platform and hospital mattress return stage and bed. Pin labels to the timeline events or the comparison panel centers. Check hand contact after scaling.
 
@@ -67,7 +67,7 @@ VidGen authored the procedural kit and original sample sentences for this librar
 
 ## Snowfall, powder, smoke and cold breath
 
-The four particle cards show repeating transparent WebP previews. The source builders use the same particle shader in a scene. Use `scale` for both travel distance and particle size, `yaw` to turn the local axes and `opacity` from 0 to 1. Existing `m.air` calls remain available. These are visual effects. They depth-test against geometry and do not detect collisions.
+These four winter particles share their shader with the twelve [story effects](story-kit.md#effects) such as rain, fire and confetti. The particle cards show repeating transparent WebP previews. The source builders use the same particle shader in a scene. Use `scale` for both travel distance and particle size, `yaw` to turn the local axes and `opacity` from 0 to 1. Existing `m.air` calls remain available. These are visual effects. They depth-test against geometry and do not detect collisions.
 
 - `snow` fills a cube centered on the origin. Use `follow_camera=True` for a moving camera. Adjust `count` and `span` together to control density.
 - `powder` takes elapsed seconds since impact and emits nothing outside the chosen duration. The card repeats for inspection. A scene call produces one burst.

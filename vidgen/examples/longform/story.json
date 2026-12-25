@@ -1,0 +1,414 @@
+[
+  {
+    "id": "hook",
+    "text": "At midnight, a stranger paid Sana double to open his front door.",
+    "pause": 0.2,
+    "seconds": 4.4,
+    "shot": [
+      "extreme_close_up",
+      "pull_back"
+    ],
+    "subject": "two banknotes passing from his hand into Sana's palm",
+    "expression": {
+      "sana": "smile",
+      "stranger": "smile"
+    },
+    "action": "He holds out two notes. She takes them.",
+    "sound": "paper pass, then quiet stairwell air"
+  },
+  {
+    "id": "lie",
+    "text": "It wasn't his front door.",
+    "pause": 0.7,
+    "seconds": 2.0,
+    "shot": [
+      "low_angle",
+      "dutch"
+    ],
+    "subject": "the stranger looming in front of door nine, lamp behind his head",
+    "expression": {
+      "stranger": "smirk"
+    },
+    "action": "He glances over his shoulder at the stairs, then back at the door.",
+    "sound": "low rumble under the line"
+  },
+  {
+    "id": "landing",
+    "text": "Fourth floor. No neighbours awake. Just the two of them.",
+    "pause": 0.3,
+    "seconds": 3.8,
+    "shot": [
+      "establishing",
+      "crane"
+    ],
+    "subject": "the whole landing: door nine, doormat, fern, two small yellow boots, stairwell rail, one ceiling lamp",
+    "expression": {
+      "sana": "neutral",
+      "stranger": "neutral"
+    },
+    "action": "Camera descends from the lamp. Sana walks to the door and sets her red toolbox down.",
+    "sound": "two steps, toolbox thump"
+  },
+  {
+    "id": "claim",
+    "text": "He'd called the nearest locksmith, he said. Lost his keys. Six years in flat nine.",
+    "pause": 0.3,
+    "seconds": 5.8,
+    "shot": [
+      "over_shoulder",
+      "medium"
+    ],
+    "subject": "the stranger, seen past Sana's shoulder",
+    "expression": {
+      "sana": "thinking",
+      "stranger": "talk"
+    },
+    "action": "He pats both empty coat pockets, then points a thumb at the door.",
+    "sound": "none"
+  },
+  {
+    "id": "lock",
+    "text": "Sana knelt. A cheap lock. Thirty seconds, on a bad day.",
+    "pause": 0.3,
+    "seconds": 4.2,
+    "shot": [
+      "medium",
+      "close_up"
+    ],
+    "subject": "Sana's face level with the lock",
+    "expression": {
+      "sana": "determined",
+      "stranger": "neutral"
+    },
+    "action": "She kneels, opens the toolbox and lifts a slim pick to the keyhole.",
+    "sound": "toolbox latch click"
+  },
+  {
+    "id": "slow",
+    "text": "Tonight, she picked the wrong tool. Twice.",
+    "pause": 0.5,
+    "seconds": 3.1,
+    "shot": [
+      "top_down"
+    ],
+    "subject": "her hand over the open tool tray",
+    "expression": {
+      "sana": "squint",
+      "stranger": "confused"
+    },
+    "action": "Her hand lifts one wrong tool from the tray, puts it back, then lifts another.",
+    "sound": "two metal clicks"
+  },
+  {
+    "id": "fern",
+    "text": "Lovely fern, she said. Do you water it? Every morning, he said.",
+    "pause": 0.4,
+    "seconds": 4.3,
+    "shot": [
+      "two_shot"
+    ],
+    "subject": "Sana kneeling at the lock, the stranger standing beside her at door nine",
+    "expression": {
+      "sana": "smile",
+      "stranger": "talk"
+    },
+    "action": "She points at the fern with the pick. He answers with an easy smile.",
+    "sound": "none"
+  },
+  {
+    "id": "plastic",
+    "text": "The fern was plastic.",
+    "pause": 0.7,
+    "seconds": 2.0,
+    "shot": [
+      "rack"
+    ],
+    "subject": "the stranger beside the fern, then Sana's face past him",
+    "expression": {
+      "sana": "smirk"
+    },
+    "action": "He flicks a leaf. It springs back, stiff. Focus pulls to Sana's eyes sliding toward him.",
+    "sound": "plastic tick"
+  },
+  {
+    "id": "alone",
+    "text": "Live alone? she asked. He smiled. All alone.",
+    "pause": 0.9,
+    "seconds": 3.6,
+    "shot": [
+      "rack",
+      "extreme_close_up"
+    ],
+    "subject": "the two small yellow boots by the mat, then the stranger's smile above them",
+    "expression": {
+      "sana": "worried",
+      "stranger": "smile"
+    },
+    "action": "Focus starts on the boots and pulls to his face. Cut to Sana: her smile drops the moment he looks away.",
+    "sound": "music out, lamp hum only"
+  },
+  {
+    "id": "two",
+    "text": "Two minutes. He kept checking the stairs.",
+    "pause": 0.3,
+    "seconds": 3.0,
+    "shot": [
+      "high_angle",
+      "handheld"
+    ],
+    "subject": "the stranger pacing the landing, seen from above the rail",
+    "expression": {
+      "sana": "determined",
+      "stranger": "worried"
+    },
+    "action": "He paces, checks his watch and leans over the rail to look down.",
+    "sound": "three steps"
+  },
+  {
+    "id": "crowbar",
+    "text": "Then the smile went, and a crowbar came out of his bag.",
+    "pause": 0.3,
+    "seconds": 3.7,
+    "shot": [
+      "low_angle",
+      "close_up"
+    ],
+    "subject": "the black bag on the floor, the crowbar rising out of it toward the lens",
+    "expression": {
+      "sana": "surprised",
+      "stranger": "angry"
+    },
+    "action": "He unzips the bag and draws the crowbar out slowly.",
+    "sound": "zip, metal scrape"
+  },
+  {
+    "id": "threat",
+    "text": "Faster, he said. Or I open it my way.",
+    "pause": 0.7,
+    "seconds": 3.2,
+    "shot": [
+      "over_shoulder",
+      "dutch"
+    ],
+    "subject": "the stranger's face over Sana's head, the crowbar against door nine",
+    "expression": {
+      "sana": "scared",
+      "stranger": "angry"
+    },
+    "action": "He taps the crowbar twice on the door frame above her head. The second tap throws a spark.",
+    "sound": "two thumps on wood"
+  },
+  {
+    "id": "drop",
+    "text": "Sana nodded. And dropped her pick.",
+    "pause": 0.6,
+    "seconds": 2.8,
+    "shot": [
+      "close_up",
+      "tracking"
+    ],
+    "subject": "the pick rolling across the floor, Sana's hand following",
+    "expression": {
+      "sana": "worried",
+      "stranger": "angry"
+    },
+    "action": "She nods, lets the pick fall, and reaches after it far more slowly than she needs to. She picks it up.",
+    "sound": "pick rings on the floor"
+  },
+  {
+    "id": "phone",
+    "text": "Three minutes. Her phone lit up on the floor between them.",
+    "pause": 0.3,
+    "seconds": 3.8,
+    "shot": [
+      "top_down"
+    ],
+    "subject": "the floor between them: her knees, his shoes, the toolbox, the glowing phone",
+    "expression": {
+      "sana": "shocked",
+      "stranger": "squint"
+    },
+    "action": "The screen lights. Both heads turn to it at once.",
+    "sound": "phone chime"
+  },
+  {
+    "id": "text",
+    "text": "Two words. Almost there.",
+    "pause": 0.5,
+    "seconds": 2.2,
+    "shot": [
+      "pov"
+    ],
+    "subject": "the phone screen, from the stranger's eyes",
+    "expression": {
+      "stranger": "squint"
+    },
+    "action": "His shadow slides across the screen as he bends to read.",
+    "sound": "none"
+  },
+  {
+    "id": "who",
+    "text": "Who's almost there? he asked. My next customer, said Sana.",
+    "pause": 0.3,
+    "seconds": 4.3,
+    "shot": [
+      "two_shot",
+      "low_angle"
+    ],
+    "subject": "the stranger bent over Sana, crowbar pointing at the phone",
+    "expression": {
+      "sana": "smile",
+      "stranger": "angry"
+    },
+    "action": "He points the crowbar at the phone. She shrugs and smiles up at him.",
+    "sound": "none"
+  },
+  {
+    "id": "closer",
+    "text": "He didn't believe her. He stepped closer.",
+    "pause": 0.6,
+    "seconds": 2.9,
+    "shot": [
+      "close_up",
+      "handheld"
+    ],
+    "subject": "Sana's face as his shadow crosses it",
+    "expression": {
+      "sana": "scared",
+      "stranger": "determined"
+    },
+    "action": "He takes one step in. She looks at the lock, then down at her own pocket.",
+    "sound": "one heavy step, then silence"
+  },
+  {
+    "id": "key",
+    "text": "So Sana put down her picks, took a key from her own pocket, and opened the door in one second.",
+    "pause": 0.9,
+    "seconds": 6.1,
+    "shot": [
+      "extreme_close_up",
+      "whip_pan",
+      "medium"
+    ],
+    "subject": "the key leaving her pocket, then the lock, then the door swinging in",
+    "expression": {
+      "sana": "determined",
+      "stranger": "shocked"
+    },
+    "action": "She lays the picks down, draws a key, turns it and pushes the door open. She stands up in the doorway.",
+    "sound": "lock click, door creak"
+  },
+  {
+    "id": "six",
+    "text": "Six years, he'd said. That part was true. They were hers.",
+    "pause": 0.6,
+    "seconds": 4.0,
+    "shot": [
+      "push_in",
+      "low_angle"
+    ],
+    "subject": "the stranger's face from the door jamb, then Sana holding the key up",
+    "expression": {
+      "sana": "smirk",
+      "stranger": "confused"
+    },
+    "action": "His crowbar arm sinks. She holds the key up at eye level.",
+    "sound": "none"
+  },
+  {
+    "id": "near",
+    "text": "He had asked for the nearest locksmith. She lived behind that door.",
+    "pause": 0.4,
+    "seconds": 4.4,
+    "shot": [
+      "pull_back"
+    ],
+    "subject": "Sana framed in her own doorway, warm light behind her",
+    "expression": {
+      "sana": "determined",
+      "stranger": "shocked"
+    },
+    "action": "She plants a hand on the door frame. Camera pulls back until the boots, fern and mat sit around her feet.",
+    "sound": "warm room tone from inside"
+  },
+  {
+    "id": "wait",
+    "text": "A man waiting for a locksmith doesn't break the door down.",
+    "pause": 0.3,
+    "seconds": 3.8,
+    "shot": [
+      "over_shoulder"
+    ],
+    "subject": "the stranger, small in the corridor, seen past Sana's shoulder",
+    "expression": {
+      "sana": "determined",
+      "stranger": "worried"
+    },
+    "action": "He takes a step back and looks at the stairs.",
+    "sound": "none"
+  },
+  {
+    "id": "call",
+    "text": "So before she climbed the stairs, Sana made one call.",
+    "pause": 0.4,
+    "seconds": 3.7,
+    "shot": [
+      "low_angle",
+      "pov"
+    ],
+    "subject": "the stairwell from the rail, his view: empty flights, a first flicker of blue far below",
+    "expression": {
+      "stranger": "scared"
+    },
+    "action": "He leans over the rail. Blue light flickers on the lowest wall.",
+    "sound": "distant door, steps starting up"
+  },
+  {
+    "id": "four",
+    "text": "They asked her for four minutes.",
+    "pause": 2.4,
+    "seconds": 2.1,
+    "shot": [
+      "orbit"
+    ],
+    "subject": "the whole landing as blue light sweeps the walls",
+    "expression": {
+      "sana": "determined",
+      "stranger": "scared"
+    },
+    "action": "The crowbar slips from his hand and hits the floor. His hands go up. Hold through the silence.",
+    "sound": "crowbar thump, steps climbing"
+  },
+  {
+    "id": "voice",
+    "text": "Behind her, a small voice. Mum? Who is it?",
+    "pause": 0.6,
+    "seconds": 3.5,
+    "shot": [
+      "rack"
+    ],
+    "subject": "Sana in the foreground, then a small girl in pyjamas in the doorway behind her",
+    "expression": {
+      "sana": "surprised",
+      "mira": "sleepy"
+    },
+    "action": "Mira shuffles into the doorway rubbing one eye. Sana turns her head.",
+    "sound": "bare feet on floorboards"
+  },
+  {
+    "id": "last",
+    "text": "Sana folded his money into her pocket. Nobody, she said. Wrong address.",
+    "seconds": 5.2,
+    "shot": [
+      "two_shot",
+      "pull_back"
+    ],
+    "subject": "Sana and Mira at the door, then the closed door alone",
+    "expression": {
+      "sana": "smile",
+      "mira": "sleepy"
+    },
+    "action": "She folds the notes into her pocket, picks up the yellow boots and the toolbox and walks Mira inside. The door closes on an empty mat.",
+    "sound": "door click"
+  }
+]

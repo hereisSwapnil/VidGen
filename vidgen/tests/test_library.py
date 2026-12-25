@@ -2,12 +2,15 @@ import inspect
 import unittest
 from unittest.mock import patch
 
-from engine import characters, environments, props, vehicles
+import numpy as np
+
+from engine import animation, characters, environments, props, vehicles
+from engine.camera import SHOT_HELPERS, Shot
 from engine.characters import CharacterSpec, presets
 from engine.core import Mesh, V
 from engine.effects import Air
 from engine.lighting import SUNS
-from library import catalog, inventory
+from library import ACTING_CARDS, PARTICLE_KEYS, PARTICLES, catalog, inventory
 
 
 class AssetLibrary(unittest.TestCase):
@@ -81,6 +84,13 @@ class AssetLibrary(unittest.TestCase):
                 if item["group"] == "Lighting":
                     self.assertEqual(scope["shot"].light, item["key"])
                     continue
+                if item["group"] == "Shots":
+                    cut = [scope["shot"], *filter(None, [scope.get("landing")])]
+                    for shot in cut:
+                        self.assertIsInstance(shot, Shot)
+                    for label, shots, at, square in item["stills"]:
+                        self.assertTrue(np.isfinite(shots[0].spline(at)).all())
+                    continue
                 m = Mesh()
                 m.eye = V(-3, 3, 7)
                 m.air = Air()
@@ -89,3 +99,48 @@ class AssetLibrary(unittest.TestCase):
                 else:
                     scope["world"](m)
                 self.assertTrue(m.count or m.air.rows)
+
+    def test_direction_cards(self):
+        items = {item["key"]: item for item in catalog()}
+        for name in characters.EXPRESSIONS:
+            card = items["face_" + name]
+            self.assertEqual(card["group"], "Expressions")
+            self.assertIn(f'expression="{name}"', card["code"])
+            self.assertEqual(len(card["stills"]), 1)
+        # Every story.json shot name has a card whose snippet calls the real helper.
+        for name, helper in SHOT_HELPERS.items():
+            card = items["shot_" + name]
+            self.assertEqual(card["group"], "Shots")
+            self.assertIn(name + "(", card["code"])
+            self.assertIs(getattr(__import__("engine.camera", fromlist=[name]), name), helper)
+        self.assertIn("coverage(", items["shot_coverage"]["code"])
+        self.assertGreaterEqual(len(items["shot_coverage"]["stills"]), 3)
+        for name in ACTING_CARDS:
+            card = items["act_" + name]
+            self.assertEqual(card["group"], "Acting")
+            self.assertTrue(callable(getattr(animation, name)))
+            self.assertIn(name + "(t", card["code"])
+            # The preview holds one mid-action moment whatever time it is given.
+            a, b = Mesh(), Mesh()
+            a.eye = b.eye = V(-3, 3, 7)
+            a.air, b.air = Air(), Air()
+            card["draw"](a, 0.0)
+            card["draw"](b, 2.0)
+            self.assertEqual(a.count, b.count)
+        self.assertIn("talk_envelope(", items["act_talk_envelope"]["code"])
+
+    def test_story_assets_are_grouped(self):
+        items = {item["key"]: item for item in catalog()}
+        for key in ("dog", "cat", "songbird"):
+            self.assertEqual(items[key]["group"], "Characters")
+            self.assertTrue(items[key]["note"].startswith("Animals · "))
+        for key in ("young_woman", "mother", "grandfather"):
+            self.assertTrue(items[key]["note"].startswith("Story · "))
+        for key in PARTICLES:
+            card = items[PARTICLE_KEYS.get(key, key)]
+            self.assertEqual((card["group"], card["particle"]), ("Effects", key))
+        # The rain ambience bed already owns the key "rain".
+        self.assertEqual(inventory("rain")[0]["group"], "Ambience")
+        self.assertIn("import rain", inventory("rain_effect")[0]["code"])
+        for key in ("rain", "confetti", "hearts", "fog_bank"):
+            self.assertIn(key, PARTICLES)

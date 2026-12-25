@@ -5,8 +5,10 @@ import numpy as np
 from .. import props
 from ..asset_geometry import Frame
 from ..core import roll, rot, tilt
+from .road import _bus
 from ..details import (
     BLUE,
+    GLASS,
     GOLD,
     INK,
     RED,
@@ -30,6 +32,8 @@ def _jet(f, c):
         )
     f.ball((0, 0.6, 0.86), 0.119, WHITE)
     f.ring((0, 0.6, 0.72), 0.423, 0.018, GOLD)
+    f.turned((0, 0.6, -0.62), [0.42, 0.36, 0.2, 0.001], [0, 0.22, 0.52, 0.6], STEEL,
+             tilt(-pi / 2), finish="metal")
 
 
 def jet_engine(m, o, *, yaw=0, scale=1, color=BLUE):
@@ -100,48 +104,68 @@ def airplane_cross_section(m, o, *, yaw=0, scale=1, color=BLUE):
 def airplane_cockpit(m, o, *, yaw=0, scale=1, color=INK):
     """Aviation · Flight deck instrument console with twin yokes."""
     f = Frame(m, o, yaw, scale)
-    f.box((0, 1, 0), (4.6, 2, 1), color)
+    f.rbox((0, 1, 0), (4.6, 2, 1), color, radius=0.14)
+    f.rbox((0, 2.03, 0.14), (4.74, 0.12, 1.4), "#2c4160", radius=0.06)
     for x in (-1.53, -0.51, 0.51, 1.53):
         panel(f, x, 1.51, 0.52, 0.91, 0.68, BLUE)
+    for i in range(8):
+        x = (i - 3.5) * 0.5
+        f.torus((x, 0.86, 0.5), 0.15, 0.03, STEEL, finish="metal")
+        f.ball((x, 0.86, 0.49), (0.14, 0.14, 0.03), WHITE)
+        a = 0.7 * i
+        f.line((x, 0.86, 0.53), (x + 0.1 * sin(a), 0.86 + 0.1 * cos(a), 0.53), 0.012, RED)
+    f.rbox((0, 0.45, 0.9), (0.7, 0.9, 0.9), color, radius=0.12)
+    for i, x in enumerate((-0.2, -0.07, 0.07, 0.2)):
+        f.capsule((x, 0.9, 0.95), (x, 1.18, 0.82 + 0.06 * i), 0.025, STEEL, finish="metal")
+        f.ball((x, 1.2, 0.81 + 0.06 * i), 0.055, WHITE if i % 2 else RED)
     for x in (-1.1, 1.1):
-        f.line((x, 1, 0.5), (x, 1, 0.98), 0.066, STEEL)
-        f.path(
-            [
-                (x - 0.3, 1.26, 1),
-                (x - 0.26, 0.99, 1),
-                (x + 0.26, 0.99, 1),
-                (x + 0.3, 1.26, 1),
-            ],
+        f.capsule((x, 1, 0.5), (x, 1, 0.98), 0.066, STEEL, finish="metal")
+        f.tube(
+            [(x - 0.3, 1.26, 1), (x - 0.28, 1.02, 1), (x, 0.98, 1), (x + 0.28, 1.02, 1),
+             (x + 0.3, 1.26, 1)],
             0.052,
             INK,
         )
+    return f.anchors(pilot=(-1.1, 0, 1.9), copilot=(1.1, 0, 1.9),
+                     left_yoke=(-1.1, 1.1, 1.0), right_yoke=(1.1, 1.1, 1.0))
 
 
 def helicopter(m, t, o, *, yaw=0, scale=1, color=GOLD):
     """Aviation · Rotorcraft with time-driven blades and twin skids."""
     f = Frame(m, o, yaw, scale)
     f.ball((0, 1.21, 0), (1, 0.92, 1.63), color)
-    f.ball((0, 1.37, 0.78), (0.9, 0.71, 0.98), INK)
-    f.line((0, 1.19, -0.94), (0, 1.64, -4), 0.18, color)
-    f.line((0, 1.9, 0), (0, 2.52, 0), 0.097, STEEL)
+    f.ball((0, 1.33, 0.74), (0.9, 0.72, 0.98), GLASS)
+    f.capsule((0, 1.15, 0.6), (0, 1.75, 1.55), 0.03, color)
+    f.capsule((0, 1.3, -1.0), (0, 1.66, -4.0), 0.3, color, r2=0.1)
+    f.slab([(0, 1.6, -3.5), (0, 2.5, -4.25), (0, 2.5, -4.0), (0, 1.75, -3.0)], 0.08, color)
+    f.rbox((0, 1.62, -3.3), (1.3, 0.06, 0.42), color, radius=0.03)
+    f.rbox((0, 1.95, -0.25), (0.8, 0.4, 1.3), color, radius=0.2)
+    f.drum((0, 2.3, 0), 0.09, 0.5, STEEL, axis=(0, 1, 0), finish="metal")
+    f.ball((0, 2.56, 0), (0.2, 0.09, 0.2), INK)
     for a in (0, pi / 2):
-        f.box((0, 2.54, 0), (6.6, 0.055, 0.16), INK, rot(17 * t + a))
-        f.box((0.21, 1.64, -4), (0.08, 1.21, 0.12), RED, tilt(24 * t + a))
+        f.rbox((0, 2.54, 0), (6.6, 0.05, 0.22), INK, rot(17 * t + a), radius=0.025)
+        f.rbox((0.21, 1.66, -4), (0.07, 1.21, 0.13), RED, tilt(24 * t + a), radius=0.03)
+    f.drum((0.16, 1.66, -4), 0.07, 0.2, STEEL, finish="metal")
     for d in (-1, 1):
-        f.line((d * 0.71, 0.07, -1.43), (d * 0.71, 0.07, 1.32), 0.068, INK)
+        f.tube(
+            [(d * 0.71, 0.3, 1.62), (d * 0.71, 0.09, 1.3), (d * 0.71, 0.07, 0),
+             (d * 0.71, 0.07, -1.43)],
+            0.065,
+            INK,
+            axis=(1, 0, 0),
+        )
         for z in (-0.65, 0.65):
-            f.line((d * 0.71, 0.07, z), (d * 0.46, 0.77, z), 0.055, STEEL)
+            f.capsule((d * 0.71, 0.07, z), (d * 0.46, 0.77, z), 0.05, STEEL, finish="metal")
+        f.box((d * 0.93, 1.1, -0.2), (0.012, 0.7, 0.025), INK)
+        f.ball((d * 0.66, 1.62, -3.3), 0.05, RED if d < 0 else "#21cc92")
+    f.ball((0, 0.5, 1.3), (0.14, 0.1, 0.1), WHITE)
+    return f.anchors(pilot=(0, 1.0, 0.6), door=(1.6, 0, 0), rotor=(0, 2.56, 0),
+                     hook=(0, 0.3, 0))
 
 
 def airport_shuttle_bus(m, o, *, yaw=0, scale=1, color=BLUE):
     """Aviation · Apron bus with glazed sides and front destination board."""
     f = Frame(m, o, yaw, scale)
-    f.box((0, 1.63, 0), (2.43, 2.5, 5.4), color)
-    f.box((0, 2.04, 0), (2.47, 1.27, 5.44), INK)
-    for d in (-1, 1):
-        for z in (-1.79, 1.79):
-            wheel(f, d * 1.17, 0.48, z, 0.48)
-        for z in range(-2, 3):
-            f.box((d * 1.25, 2, z), (0.06, 1.31, 0.09), WHITE)
-        f.box((0.85 * d, 0.92, 2.72), (0.41, 0.21, 0.07), GOLD)
-    f.place(props.airport_sign, (0, 2.31, 2.74), 0.59)
+    h = _bus(f, color, 5.6, False)
+    f.place(props.airport_sign, (0, 2.87, h + 0.03), 0.42)
+    return f.anchors(door=(2.1, 0, 0.3 * 5.6 - 1.55), roof=(0, 3.3, 0))
