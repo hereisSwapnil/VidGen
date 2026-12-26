@@ -15,6 +15,7 @@ from engine import environments as env
 from engine.audio.assets import BEDS, EFFECTS
 from engine.audio.assets import preview as sound_preview
 from engine.camera import Shot, project
+from engine.camera import shots as shot_grammar
 from engine.characters import CharacterSpec, pose, presets, reindeer
 from engine.core import Mesh, V, rot, unit, up
 from engine.effects import Air, slab
@@ -155,11 +156,13 @@ def catalog():
     items = {}
 
     def add(
-        key, name, group, draw, code, note, angle=-0.54, elevation=0.32, light="noon"
+        key, name, group, draw, code, note, angle=-0.54, elevation=0.32, light="noon", stills=None
     ):
         if key in items:
             raise ValueError(f"Duplicate library key: {key}")
         items[key] = {
+            # Full-frame previews: (label, shots, time in seconds, square crop).
+            **({"stills": stills} if stills else {}),
             "key": key,
             "name": name,
             "group": group,
@@ -189,6 +192,7 @@ def catalog():
         },
         "Digital": {"cybersecurity_engineer", "computer_user"},
         "Habits": {"future_self", "comfort_self", "inner_voice", "parent", "child"},
+        "Story": set(STORY_CAST),
     }
     for key, spec in people.items():
         topic = next((topic for topic, keys in roles.items() if key in keys), None)
@@ -371,6 +375,26 @@ def catalog():
         "Snowy viaduct on tall trestles. Origin at the walkway.",
         angle=-0.38,
     )
+    for fn, angle in ((props.dog, -0.95), (props.cat, -0.95), (props.songbird, -0.8)):
+        # Companions are built in engine.props and cast beside the people.
+        model(
+            fn.__name__.title(),
+            "Characters",
+            fn,
+            inspect.getdoc(fn).splitlines()[0],
+            angle=angle,
+            elevation=0.16,
+        )
+    for fn, angle in ((vehicles.bicycle, -1.12), (vehicles.scooter, -1.05)):
+        # Two-wheelers read from the side. The default angle shows them almost end on.
+        model(
+            fn.__name__.title(),
+            "Vehicles",
+            fn,
+            inspect.getdoc(fn).splitlines()[0],
+            angle=angle,
+            elevation=0.2,
+        )
     x = np.linspace(-5, 5, 48)
     add(
         "terrain",
@@ -425,6 +449,19 @@ def catalog():
                 angle=-0.24,
                 elevation=0.18,
             )
+    # Option variants worth a card of their own. The base card keeps the builder's key.
+    for fn, name, note, kwargs, key in (
+        (props.door, "Numbered Door", "Home · Door with a brass number plaque and the key in the lock.",
+         {"number": "9", "key": 0.0}, "door_numbered"),
+        (props.toolbox, "Open Toolbox", "Tools · Lid raised over the tray, with a wrench and a screwdriver.",
+         {"open": 1.0}, "toolbox_open"),
+        (props.duffel_bag, "Open Duffel Bag", "Carry · Holdall unzipped along the top.",
+         {"open": 1.0}, "duffel_bag_open"),
+        (props.dropped_phone, "Dropped Phone, Face Down", "Devices · Phone lying on its screen.",
+         {"face_down": True}, "dropped_phone_face_down"),
+    ):
+        model(fn.__name__.replace("_", " ").title(), "Props", fn, inspect.getdoc(fn).splitlines()[0])
+        model(name, "Props", fn, note, kwargs=kwargs, key=key)
     for fn, category in builders():
         if fn not in registered:
             label = fn.__name__.replace("_", " ").title()
@@ -457,9 +494,13 @@ def catalog():
         )
     for key, (name, kwargs, *_) in PARTICLES.items():
         fn = getattr(effects, key)
-        model(name, "Effects", fn, fn.__doc__, kwargs={"scale": 1, **kwargs})
+        card = PARTICLE_KEYS.get(key, key)
+        model(name, "Effects", fn, fn.__doc__, kwargs={"scale": 1, **kwargs}, key=card)
+        items[card]["particle"] = key
+    direction_cards(add)
     top = [
         "santa",
+        *STORY_CAST,
         "reindeer",
         "sleigh",
         "gift",
@@ -479,6 +520,158 @@ def catalog():
     return [items.pop(k) for k in top if k in items] + list(items.values())
 
 
+def direction_cards(add):
+    """Expression, shot and acting cards. Each preview runs the snippet it shows."""
+    for name in characters.EXPRESSIONS:
+        code = (
+            "from engine.characters import pose\nfrom engine.characters.presets import young_woman\n"
+            "from engine.core import V\n\ndef animate(m, t):\n"
+            f'    pose(m, t, young_woman, V(0, 0, 0), expression="{name}")\n'
+            '    # Layer on any face: gaze=(x, y), talk=0..1, blink=0..1, blend=("smile", 0.5)\n\n'
+            "# Scene argument: cast=(young_woman,)"
+        )
+        face = shot_grammar.close_up(
+            "face", 0, 2, shot_grammar.actor(presets.young_woman, O, 0), angle=0.2, move=0
+        )
+        add(
+            "face_" + name,
+            name.replace("_", " ").title(),
+            "Expressions",
+            _run(code, "animate"),
+            code,
+            "Face · Pass the name as expression= to pose or perform, in story.json and in emote cues. "
+            "Custom styles blend smoothly. The winter cast maps it to its nearest painted face.",
+            stills=[("Face", [face], 0.4, True)],
+        )
+    for name, (names, setup, call, times, note) in SHOT_CARDS.items():
+        code = _STAGE.format(names="Subject, " + names) + setup
+        pair = name == "whip_pan"
+        code += ("shot, landing = " if pair else "shot = ") + call
+        scope = {}
+        exec(code, scope)  # noqa: S102 - the snippets are authored in this file
+        cut = [scope["shot"], scope["landing"]] if pair else [scope["shot"]]
+        labels = ("Start", "End") if len(times) > 1 else ("Frame",)
+        add(
+            "shot_" + name,
+            name.replace("_", " ").title(),
+            "Shots",
+            shot_stage,
+            code,
+            note,
+            stills=[(label, cut, t, False) for label, t in zip(labels, times)],
+        )
+    code = (
+        "from math import pi\nfrom engine.camera import actor, coverage, validate\n"
+        "from engine.characters.presets import father, young_woman\nfrom engine.core import V\n\n"
+        "beats = [(0, None), (3, \"hero\", \"calm\"), (6, \"friend\", \"emotional\"), (9, (\"hero\", \"friend\"))]\n"
+        "subjects = {\n    \"hero\": actor(young_woman, V(-1.3, 0, 0), pi / 2),\n"
+        "    \"friend\": actor(father, V(1.3, 0, 0), -pi / 2),\n}\n"
+        "shots = coverage(beats, subjects, 12, pace=3.5, light=\"noon\")\n"
+        "assert all(v[\"passed\"] for v in validate(shots, 12).values())\nshot = shots[0]"
+    )
+    scope = {}
+    exec(code, scope)  # noqa: S102
+    add(
+        "shot_coverage",
+        "Coverage",
+        "Shots",
+        shot_stage,
+        code,
+        "Plan · A varied, continuous shot list from beat times. Cuts land on beat starts, the camera "
+        "keeps one side of the line and consecutive shots never share a framing.",
+        stills=[
+            (x.framing.replace("_", " ").title(), scope["shots"], x.start + 1.2, False)
+            for x in scope["shots"][:4]
+        ],
+    )
+    for name, (topic, call, extra, at, face) in ACTING_CARDS.items():
+        helpers = sorted({call.split("(")[0], "idle", "perform"} | ({"attach", "grab_time"} if name == "pick_up" else set()))
+        code = f"from engine.animation import {', '.join(helpers)}\n"
+        code += "from engine.characters.presets import young_woman\nfrom engine.core import V\n"
+        if "hold_prop" in extra:
+            prop = "mug" if "mug" in extra else "flower"
+            code += f"from engine.props import hold as hold_prop\nfrom engine.props import {prop}\n"
+        layers = call if name == "idle" else f"idle(t), {call}"
+        code += (
+            "\ndef animate(m, t):\n"
+            f'    actor = perform(m, t, young_woman, V(0, 0, 0), 0, {layers}, face="{face}")\n'
+            + (extra + "\n" if extra else "")
+            + "\n# Scene argument: cast=(young_woman,)"
+        )
+        fn = getattr(__import__("engine.animation", fromlist=[name]), name)
+        act = _run(code, "animate")
+        add(
+            "act_" + name,
+            name.replace("_", " ").title(),
+            "Acting",
+            lambda m, t, act=act, at=at: act(m, at),
+            code,
+            f"{topic} · {inspect.getdoc(fn).splitlines()[0]} Shown {at:g} s in. Layer actions inside perform.",
+            0.5,
+            0.12,
+        )
+    words = [{"beat": "ask", "s": 0.1 + 0.33 * i, "e": 0.36 + 0.33 * i} for i in range(7)]
+    code = (
+        "from engine.animation import idle, perform, talk_envelope\n"
+        "from engine.characters.presets import young_woman\nfrom engine.core import V\n\n"
+        f"words = {words!r}\n"
+        "said = talk_envelope(words, \"ask\")  # in a film: talk_envelope(clock, \"beat_id\")\n\n"
+        "def animate(m, t):\n"
+        "    perform(m, t, young_woman, V(0, 0, 0), 0, idle(t), talk=said,\n"
+        "            face=[(0, \"neutral\"), (0.8, \"happy\"), (2.0, \"surprised\")])\n\n"
+        "# Scene argument: cast=(young_woman,)"
+    )
+    act = _run(code, "animate")
+    add(
+        "act_talk_envelope",
+        "Talk and emote",
+        "Acting",
+        lambda m, t: act(m, 1.33),
+        code,
+        "Face · Mouth and speech gestures from word timings, with expression cues that change on a time. "
+        "face= takes a name or [(time, name), ...] and blinks on each change.",
+        0.3,
+        0.1,
+    )
+
+
+def _run(code, name):
+    scope = {}
+    exec(code, scope)  # noqa: S102 - the snippets are authored in this file
+    return scope[name]
+
+
+def shot_stage(m, t):
+    """Two people facing each other and a walker, the stage every shot card frames."""
+    from math import pi
+
+    from engine.animation import walk
+
+    env.ground_plane(m, O, color="#6fae5a", size=70)
+    env.treeline_backdrop(m, V(0, 0, -24), width=70)
+    for x, z, h in ((-6.5, -7, 6.5), (5.8, -9, 7.2), (9, -3, 5.6), (-10, -2, 6)):
+        props.tree(m, V(x, 0, z), height=h)
+    props.park_bench(m, V(0, 0, -4.2))
+    pose(m, t, presets.young_woman, V(-1.3, 0, 0), yaw=pi / 2, id="hero")
+    pose(m, t, presets.father, V(1.3, 0, 0), yaw=-pi / 2, id="friend")
+    walk(m, t, presets.young_man, V(-3, 0, 2.2), yaw=pi / 2, stride=1.9 / 2.3, cadence=2.3, id="walker")
+
+
+def still(renderer, item, shots, at, square):
+    """Render one full frame of real shots, as an episode would."""
+    scene = renderer.scene
+    scene.shots = list(shots)
+    scene.animate = item["draw"]
+    frame = renderer.draw(round(at * scene.fps), still=True)
+    if square:
+        top = round(renderer.h * 0.09)
+        frame = frame[top : top + renderer.w]
+    ok, data = cv2.imencode(".webp", frame, [cv2.IMWRITE_WEBP_QUALITY, 88])
+    if not ok:
+        raise ValueError("WebP encoding failed")
+    return "data:image/webp;base64," + base64.b64encode(data).decode()
+
+
 def village(m, t):
     x = np.linspace(-50, 50, 24)
     env.terrain(m, x, x, lambda a, b: 0)
@@ -494,12 +687,137 @@ PARTICLES = {
     "powder": ("Powder burst", {"duration": 1}, (0, 0.25, 0), (-2, 1, 3), 51),
     "smoke": ("Smoke", {"yaw": 0}, (0.32, 1.49, 0), (0, 0, 6), 34),
     "breath": ("Cold breath", {"head_axes": None}, (0, -0.09, 1), (-2.4, 0, 0.22), 32),
+    "rain": ("Rain", {"count": 500, "span": 8, "height": 8}, (0, 3.2, 0), (0, 0.4, 10), 44),
+    "dust_motes": ("Dust motes", {"span": 5}, (0, 0, 0), (0, 0, 9), 34),
+    "sparkles": ("Magic sparkles", {"radius": 1.5}, (0, 0, 0), (0, 0.3, 7), 36),
+    "fire": ("Fire", {"light": 0.22}, (0, 1.9, 0), (0, 0.3, 9), 36),
+    "confetti": ("Confetti", {"span": 6, "height": 7}, (0, 3.5, 0), (0, 0, 12), 40),
+    "falling_leaves": ("Falling leaves", {"span": 7, "height": 7}, (0, 3.5, 0), (0, 0, 12), 40),
+    "fireflies": ("Fireflies", {"span": 8}, (0, 2.3, 0), (0, 0.3, 11), 36),
+    "speed_lines": ("Speed lines", {"yaw": 1.2}, (0, 0, 0), (0, 0, 10), 40),
+    "impact_burst": ("Impact burst", {"duration": 1.5}, (0, 0.5, 0), (0, 1.2, 7), 40),
+    "hearts": ("Floating hearts", {"count": 12}, (0, 1.7, 0), (0, 0, 7), 36),
+    "light_rays": ("Light rays", {"length": 8}, (-1.2, -3.6, 0.8), (0, 0.5, 13), 44),
+    "fog_bank": ("Fog bank", {"span": 12}, (0, 1.4, 0), (0, 0.6, 12), 40),
+    "emergency_lights": ("Emergency lights", {"reach": 6}, (0, 1.6, 0), (0, 0.6, 12), 44),
+}
+
+# Card key where the builder name is already an audio asset. "rain" is the ambience bed.
+PARTICLE_KEYS = {"rain": "rain_effect"}
+
+# The story people, in the order the library lists them.
+STORY_CAST = (
+    "young_woman",
+    "young_man",
+    "businesswoman",
+    "mother",
+    "father",
+    "teen_girl",
+    "girl",
+    "boy",
+    "grandmother",
+    "grandfather",
+)
+
+_STAGE = """from math import pi
+from engine.camera import {names}
+from engine.core import V
+
+hero = Subject(V(-1.3, 0, 0), facing=pi / 2, name="hero")  # or actor(spec, at, facing)
+"""
+_FRIEND = 'friend = Subject(V(1.3, 0, 0), facing=-pi / 2, name="friend")\n'
+_PAIR = "pair = Subject(V(0, 0, 0), name=\"pair\")  # the midpoint of a group\n"
+_WALK = "\n\ndef walker(t):\n    return V(-3 + 1.9 * t, 0, 2.2)\n\n\n"
+
+# story.json shot name: (engine.camera names, extra setup, call, preview times, note).
+# A beat's ``shot`` field uses these names. engine.camera.shot_for(name) returns the helper.
+SHOT_CARDS = {
+    "establishing": ("establishing", _PAIR, 'establishing("arrive", 0, 3, pair)', (1.5,),
+                     "Size · Place and people, small in the frame. Open a film or a new location with it."),
+    "wide": ("wide", _PAIR, 'wide("geography", 0, 3, pair)', (1.5,),
+             "Size · Whole bodies with room around them. Reset after a run of close shots."),
+    "full": ("full", "", 'full("entrance", 0, 3, hero, angle=-0.6)', (1.5,),
+             "Size · Head to toe. Not a story.json name: use it for body acting between a wide and a medium."),
+    "medium": ("medium", "", 'medium("line", 0, 3, hero, angle=-0.6)', (1.5,),
+               "Size · Waist up. The default for speech and gestures."),
+    "close_up": ("close_up", "", 'close_up("reaction", 0, 3, hero, angle=-0.5)', (1.5,),
+                 "Size · Head and shoulders for a reaction or a decision."),
+    "extreme_close_up": ("extreme_close_up", "", 'extreme_close_up("eyes", 0, 3, hero, angle=-0.4)', (1.5,),
+                         "Size · The face fills the frame. Pass target= for an object insert."),
+    "two_shot": ("two_shot", _FRIEND, 'two_shot("deal", 0, 3, hero, friend)', (1.5,),
+                 "Pair · Both subjects, square to the line between them. side picks the bank of that line."),
+    "over_shoulder": ("over_shoulder", _FRIEND, 'over_shoulder("answer", 0, 3, hero, friend)', (1.5,),
+                      "Pair · The first subject seen past the shoulder of the second. Keep side fixed."),
+    "low_angle": ("low_angle", "", 'low_angle("power", 0, 3, hero, angle=-0.6)', (1.5,),
+                  "Angle · From below. The subject towers."),
+    "high_angle": ("high_angle", "", 'high_angle("cornered", 0, 3, hero, angle=-0.6)', (1.5,),
+                   "Angle · Looking down. The subject seems small or watched."),
+    "top_down": ("top_down", _PAIR, 'top_down("plan", 0, 3, pair)', (1.5,),
+                 "Angle · Map view from 80 degrees, never exactly vertical."),
+    "dutch": ("dutch", "", 'dutch("unease", 0, 3, hero, degrees=9, angle=-0.6)', (1.5,),
+              "Angle · A banked horizon. banked(shot, degrees) tilts any other shot."),
+    "push_in": ("push_in", "", 'push_in("realise", 0, 3, hero, amount=0.4, angle=-0.6)', (0.1, 2.9),
+                "Move · Travel toward the subject and settle. Also exported as dolly_in."),
+    "pull_back": ("pull_back", "", 'pull_back("reveal", 0, 3, hero, angle=-0.6)', (0.1, 2.9),
+                  "Move · Start close, then rise and widen to reveal the surroundings."),
+    "orbit": ("orbit", "", 'orbit("turning_point", 0, 3, hero, sweep=1.2)', (0.1, 2.9),
+              "Move · Arc around the subject by sweep radians. Also exported as arc."),
+    "tracking": ("tracking", _WALK, 'tracking("walk", 0, 3, walker, angle=-0.62)', (0.3, 2.7),
+                 "Move · Travel with position(t). angle 0 leads, pi / 2 rides alongside, pi follows."),
+    "crane": ("crane", _PAIR, 'crane("leave", 0, 3, pair, rise=0.75)', (0.1, 2.9),
+              "Move · Rise over the subject. A negative rise starts high and comes down."),
+    "rack": ("rack", _FRIEND, 'rack("notice", 0, 3, hero, friend, at=1.5, out=2.2)', (0.3, 2.7),
+             "Move · Hold the near subject, then pull aim and focus to the far one at a time."),
+    "pov": ("pov", _FRIEND, 'pov("sees", 0, 3, hero, friend)', (1.5,),
+            "View · What the first subject sees when looking at the second, or at a world point."),
+    "handheld": ("handheld, medium", "", 'handheld(medium("search", 0, 3, hero, angle=-0.6), amount=2)', (1.5,),
+                 "Wrapper · Deterministic operator sway on any shot. amount 1 is subtle, 3 is urgent."),
+    "whip_pan": ("whip_pan, medium, close_up", _FRIEND,
+                 'whip_pan(medium("ask", 0, 3, hero, angle=-0.6), close_up("answer", 3, 6, friend, angle=0.5))', (2.45, 3.7),
+                 "Wrapper · Fast pan across a cut. Takes the outgoing and incoming shot and returns both."),
+}
+
+# Title, subcategory, action call, extra lines after perform, preview time, face.
+ACTING_CARDS = {
+    "idle": ("Gesture", "idle(t)", "", 1.0, "smile"),
+    "nod_yes": ("Gesture", "nod_yes(t, 0.2)", "", 0.62, "smile"),
+    "shake_no": ("Gesture", "shake_no(t, 0.2)", "", 0.5, "worried"),
+    "shrug": ("Gesture", "shrug(t, 0.2)", "", 0.85, "confused"),
+    "point": ("Gesture", "point(t, 0.2, 2.2, V(4, 3.5, 3))", "", 1.2, "determined"),
+    "wave": ("Gesture", "wave(t, 0.2, 2.2)", "", 1.2, "happy"),
+    "clap": ("Gesture", "clap(t, 0.2, 1.4)", "", 0.8, "happy"),
+    "think": ("Gesture", "think(t, 0.2, 2.4)", "", 1.4, "thinking"),
+    "hands_on_hips": ("Gesture", "hands_on_hips(t, 0.2, 2.2)", "", 1.2, "smirk"),
+    "look_at": ("Gesture", "look_at(t, 0.2, V(5, 4, 1), 2.2)", "", 1.2, "surprised"),
+    "talk_gesture": ("Gesture", "talk_gesture(t, 0.9)", "", 1.0, "talk"),
+    "facepalm": ("Reaction", "facepalm(t, 0.2, 2.2)", "", 1.3, "sad"),
+    "lean_in": ("Reaction", "lean_in(t, 0.2, 2.2)", "", 1.2, "squint"),
+    "recoil": ("Reaction", "recoil(t, 0.2)", "", 0.45, "shocked"),
+    "slump": ("Reaction", "slump(t, 0.2, 2.6)", "", 1.5, "sad"),
+    "angry": ("Reaction", "angry(t, 0.2, 2.2)", "", 1.2, "angry"),
+    "cheer": ("Reaction", "cheer(t, 0.2)", "", 0.75, "laugh"),
+    "dance": ("Reaction", "dance(t, 0.2, 2.4)", "", 1.2, "happy"),
+    "fall": ("Reaction", "fall(t, 0.2)", "", 1.6, "shocked"),
+    "sit": ("Movement", "sit(t, 0.2)", "", 1.6, "smile"),
+    "stand": ("Movement", "stand(t, 0.2)", "", 0.55, "neutral"),
+    "turn_around": ("Movement", "turn_around(t, 0.2)", "", 0.5, "surprised"),
+    "skid": ("Movement", "skid(t, 0.2)", "", 0.5, "scared"),
+    "sneak": ("Movement", "sneak(t, 0.2)", "", 1.5, "worried"),
+    "push": ("Movement", "push(t, 0.3, 3.5, steps=5)", "", 1.5, "determined"),
+    "carry": ("Props", "carry(t, 0.3, 3.5, steps=5)",
+              "    m.box(actor.between_hands, (0.5, 0.42, 0.5), 44)", 1.5, "determined"),
+    "pick_up": ("Props", "pick_up(t, 0.2, V(0.5, 0.15, 0.9))",
+                "    m.box(attach(t, grab_time(0.2), actor.hand(1), V(0.5, 0.15, 0.9)), (0.3, 0.3, 0.3), 44)",
+                1.25, "smile"),
+    "hold": ("Props", "hold(t, 0, 3)", "    hold_prop(m, mug, actor.hand(1))", 1.0, "smile"),
+    "hand_over": ("Props", "hand_over(t, 0.2, V(0.7, 2.0, 0.9))",
+                  "    hold_prop(m, flower, actor.hand(1))", 0.9, "love"),
 }
 
 
 def particle_preview(renderer, item):
     """Render real spray over transparent black and encode a two-second WebP."""
-    _, _, aim, offset, lens = PARTICLES[item["key"]]
+    _, _, aim, offset, lens = PARTICLES[item["particle"]]
     eye = V(*aim) + V(*offset)
     shot = Shot("particle", 0, [(t, eye, aim, lens) for t in (0, 2)])
     eye, basis, _, vp, _ = project(shot.spline(0))
@@ -571,7 +889,7 @@ def camera(item, angle):
 
 
 def preview(renderer, item, angle):
-    if item["key"] in PARTICLES:
+    if item.get("particle"):
         return particle_preview(renderer, item)
     eye, aim, lens = camera(item, angle)
     scene = renderer.scene
@@ -616,10 +934,15 @@ def build():
     renderer = Renderer(Scene(1, [shot], lambda m: None, None, signs=("", "", "SHOP")))
     assets = catalog()
     for item in assets:
-        angles = [item["angle"]]
-        if item["group"] not in ("Lighting", "Effects"):
-            angles += [0, -np.pi / 2, np.pi]
-        item["views"] = [preview(renderer, item, a) for a in angles]
+        stills = item.pop("stills", None)
+        if stills:
+            item["views"] = [still(renderer, item, *rest) for _, *rest in stills]
+            item["labels"] = [label for label, *_ in stills]
+        else:
+            angles = [item["angle"]]
+            if item["group"] not in ("Lighting", "Effects"):
+                angles += [0, -np.pi / 2, np.pi]
+            item["views"] = [preview(renderer, item, a) for a in angles]
         for key in ("draw", "angle", "elevation", "light"):
             del item[key]
     assets = combined(assets)

@@ -1,6 +1,6 @@
 # Explainer packs 2–8
 
-Use `python3 run.py assets --json` beside SKILL.md and filter by `subcategory`. Use `python3 run.py assets KEY --json` for one import, snippet and any default voice. The offline Asset Library supports the same keys and topic words. Start with the [core kit](explainer.md) for shared computers, people, desks and other familiar objects.
+Use `python3 run.py assets --json` beside SKILL.md and filter by `subcategory`. Use `python3 run.py assets KEY --json` for one import, snippet and any default voice. The offline Asset Library supports the same keys and topic words. Start with the [core kit](explainer.md) for shared computers, people, desks and other familiar objects. For homes, streets, parks, everyday objects, road vehicles, pets and weather use the [story kit](story-kit.md).
 
 | Pack | Search term | Demonstration key | Example reuse |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ For an episode, start from the relevant demonstration function, pass elapsed sho
 
 The builders accept a world origin, yaw in radians, positive uniform scale and a main color. The origin usually sits on the supporting surface. Center floating models in the shot using their anchors or camera framing. Wall panels face +Z. For an overhead camera, use a small horizontal offset to avoid a vertical camera singularity. Keep sets static in world. Pass time explicitly in animate for moving objects. Use the same elapsed time for characters and attachments. Time-dependent builders can be sampled out of order.
 
-Static furniture and vehicles provide geometry without automatic collisions. The returned seat, grip, deck, basket, belt, bucket, stage, mouth and other anchors are in world coordinates. Check clearance around racks, cart wheels, counters, wings and rotor blades. Most character presets use pose or walk and Scene.cast. Direct-draw mascots, insects and other animals stay outside the human cast. The child card uses scale 0.68. Animate travel by moving the origin of a walking or flying rig.
+Static furniture and vehicles provide geometry without automatic collisions. The returned seat, grip, deck, basket, belt, bucket, stage, mouth and other anchors are in world coordinates. Check clearance around racks, cart wheels, counters, wings and rotor blades. Most character presets use pose, walk or perform and Scene.cast. Role presets now stand on human builds, so frame them with `engine.camera.actor(spec, at, facing)` and take hand heights from the returned anchors, not from fixed numbers. Direct-draw mascots, insects and other animals stay outside the human cast. The child card uses scale 0.68. Animate travel by moving the origin of a walking or flying rig.
 
 Use these stylized models as schematic illustrations. Anatomy, brain signals, medical readings, geological movement, pressure layers, molecular shapes and digital security graphics are simplified. They do not provide measured data, clinical guidance, actual encryption or physical simulations. Barcodes, cards and travel documents are fictional. Keep specific products, researched diagrams and identifying details in the episode.
 

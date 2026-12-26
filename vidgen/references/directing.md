@@ -22,7 +22,7 @@ Create a new recipe by filling these fields in the episode folder. Name the audi
 
 ## Choose a spine
 
-These timings are starting budgets. Fit them to the actual read. Use the examples as scratch scripts. Verify factual lines before recording.
+These are short spines of 25 to 75 seconds, useful as scenes inside a longer film. For 90 seconds or more start from [long-form stories](story-longform.md). These timings are starting budgets. Fit them to the actual read. Use the examples as scratch scripts. Verify factual lines before recording.
 
 ### Make the science solve someone's problem
 

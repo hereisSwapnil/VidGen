@@ -11,6 +11,9 @@ def V(*args):
 
 
 up = V(0, 1, 0)
+# Rods thinner than this radius, and plates thinner than twice it, skip the ink hull.
+THIN = 0.014
+PAINTED = (18, 91, 92, 93, 94)
 eye3 = np.eye(3)
 
 
@@ -64,6 +67,14 @@ def lathe(rad, y, n, angle=2 * pi):
     return np.stack((r * np.sin(a), np.broadcast_to(np.array(y)[:, None], (len(r), n)), r * np.cos(a)), 2)
 
 
+def soften(rad, y, steps=4):
+    """Resample a lathe profile through its points so few rings still turn smoothly."""
+    u = np.arange(len(rad))
+    fine = np.linspace(0, len(rad) - 1, (len(rad) - 1) * steps + 1)
+    curve = PchipInterpolator(u, np.column_stack((rad, y)))(fine)
+    return curve[:, 0], curve[:, 1]
+
+
 def normals(p, closed=True):
     h = np.empty_like(p)
     h[:, 1:-1] = p[:, 2:] - p[:, :-2]
@@ -91,9 +102,12 @@ class Mesh:
         self.contacts = []
         self.materials = []
 
-    def add(self, p, k, c=0, n=None, uv=None, closed=True):
+    def add(self, p, k, c=0, n=None, uv=None, closed=True, thin=False):
         if n is None:
             n = normals(p, closed)
+        if thin and k in PAINTED:
+            # A negative color seed tells the shader to leave hairline parts unoutlined.
+            c = -c
         ar = np.empty((*p.shape[:2], 11), "f4")
         ar[:, :, :3] = p
         ar[:, :, 3:6] = n
@@ -121,13 +135,15 @@ class Mesh:
         return np.concatenate(self.v), np.concatenate(self.i)
 
     def ball(self, pos, size, k, c=0, R=eye3, n=15, m=10):
+        if k >= 18 and (n, m) == (15, 10):
+            n, m = 27, 18  # props get the smoother sphere; the cast keeps its rig mesh
         q = roundmesh(n, m)
         self.add((q * size) @ R.T + pos, k, c, unit(q / size) @ R.T, q)
 
     def rod(self, a, b, r, k, c=0, n=12):
         direction = np.asarray(b) - a
         p = lathe([r, r], [0, np.linalg.norm(direction)], n)
-        self.add(p @ align(direction).T + a, k, c)
+        self.add(p @ align(direction).T + a, k, c, thin=r < THIN)
 
     def leg(self, a, joint, b, side, r=0.029):
         t = np.linspace(0, 1, 17)[:, None]
@@ -154,6 +170,8 @@ class Mesh:
             return
         q = cube * size * scale
         n = cuben @ R.T
+        if k in PAINTED and np.min(size) * scale < 2 * THIN:
+            c = -c
         a = np.empty((24, 11), "f4")
         a[:, :3] = q @ R.T + p
         a[:, 3:6] = n
@@ -203,6 +221,7 @@ def _rounded_box(size):
 
 def smooth(table, sd):
     a = np.array(table)
-    t = np.arange(a[0, 0] - 1, a[-1, 0] + 1.2, 0.002)
+    t = np.arange(a[0, 0] - 2, a[-1, 0] + 2.2, 0.002)
     y = PchipInterpolator(a[:, 0], a[:, 1:])(np.clip(t, a[0, 0], a[-1, 0]))
-    return CubicSpline(t, gaussian_filter1d(y, sd / 0.002, axis=0))
+    # The default four-sigma kernel ends in a small step that shows as a one-sample jerk spike after a corner.
+    return CubicSpline(t, gaussian_filter1d(y, sd / 0.002, axis=0, truncate=8, mode="nearest"))

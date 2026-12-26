@@ -4,6 +4,7 @@ uniform sampler2D source;
 uniform float focus,blur,weight;
 uniform vec2 texel;
 uniform float mipOffset;
+uniform vec3 gradeGain,gradeLift,gradeFx;
 void main(){
     vec4 center=textureLod(source,uv,0.);
     vec3 c=center.rgb;
@@ -40,10 +41,10 @@ void main(){
         bloom+=max(vec3(0.),glow-.877)*.057;
         bloom+=vec3(1.,.46,.103)*max(0.,glow.r-1.25)*.169;
     }
-    c+=bloom*vec3(1.,.945,.862);
+    c+=bloom*vec3(1.,.945,.862)*gradeFx.z;
     vec3 d=ray(uv);
     float l=length(d-sun);
-    c+=gold*(.122*exp(-l*5.)+.093*exp(-abs(d.y-sun.y)*98.-l*4.));
+    c+=lookSky.w*gold*(.122*exp(-l*5.)+.093*exp(-abs(d.y-sun.y)*98.-l*4.));
     if(dawn>.5&&center.a>3.){
         float shafts=0.;
         vec3 ls=transpose(basis)*light;
@@ -56,12 +57,14 @@ void main(){
         c+=vec3(1.,.71,.387)*shafts*.009*smoothstep(3.,19.,center.a)*smoothstep(-.52,.62,-ls.z);
     }
     c+=flash*gold*.047;
-    c+=dawn*vec3(1.,.456,.117)*.115*exp(-abs(d.y-.05)*4.);
+    c+=dawn*lookSky.w*vec3(1.,.456,.117)*.115*exp(-abs(d.y-.05)*4.);
+    // Look grade: saturation about luma, then gain and lift. Neutral for the original lights.
+    c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,gradeFx.x)*gradeGain+gradeLift;
     c=(c-.43)*1.063+.429;
     c+=vec3(.014,.019,.042)*(1.-smoothstep(.11,.42,c.r));
     c=min(c,vec3(.891))+.126*(1.-exp(-max(c-.891,0.)*7.98));
     vec2 m=(uv-.5)*vec2(1.24,1.);
-    c*=1.-.33*pow(dot(m,m),1.52);
+    c*=1.-min(.8,.33*gradeFx.y)*pow(dot(m,m),1.52);
     c+=(hash(gl_FragCoord.xy+fract(tm)*111.)-.5)*.014;
     color=vec4(c,1.)*weight;
 }

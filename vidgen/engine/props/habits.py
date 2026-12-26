@@ -92,10 +92,18 @@ def remote_control(m, o, *, yaw=0, scale=1, color=INK):
 def snack_packet(m, o, *, yaw=0, scale=1, color=RED):
     """Habits · Crimped snack pouch with graphic label."""
     f = Frame(m, o, yaw, scale)
-    f.ball((0, 0.59, 0), (0.49, 0.67, 0.25), color)
-    for y in (0.058, 1.16):
-        f.box((0, y, 0), (0.95, 0.115, 0.091), GOLD)
-    f.ball((0, 0.61, 0.22), (0.31, 0.21, 0.06), GOLD)
+    f.rbox((0, 0.61, 0), (0.9, 1.0, 0.34), color, radius=0.17)
+    f.ball((0, 0.61, 0), (0.44, 0.52, 0.24), color)
+    for y in (0.07, 1.15):
+        f.rbox((0, y, 0), (0.92, 0.14, 0.035), GOLD, radius=0.017)
+        for i in range(9):
+            f.box(((i - 4) * 0.1, y, 0), (0.012, 0.13, 0.04), "#d99a1e")
+    f.ball((0, 0.66, 0.225), (0.3, 0.2, 0.03), GOLD)
+    f.ball((0, 0.66, 0.24), (0.2, 0.11, 0.025), WHITE)
+    for i in range(3):
+        f.ball(((i - 1) * 0.16, 0.33, 0.215), (0.06, 0.045, 0.02), "#ffd98a")
+    f.rbox((0, 0.92, 0.2), (0.5, 0.05, 0.02), WHITE, radius=0.01)
+    return {"grip": f.point((0, 0.6, 0)), "top": f.point((0, 1.22, 0))}
 
 
 def game_controller(m, o, *, yaw=0, scale=1, color=INK):

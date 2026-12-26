@@ -4,6 +4,7 @@ import argparse, hashlib, json, os, re, runpy, shutil, subprocess as sp, sys, te
 from pathlib import Path
 from timeline import Clock, read, write
 from voices import VOICES, adapter_hash, resolve, sample_path
+from scripts.read_time import story_seconds
 
 ROOT = Path(__file__).resolve().parent
 ENV = ROOT.parent / "runtime"
@@ -24,6 +25,19 @@ CHECKS = (
     "full_playback_with_sound",
 )
 PROOF_CHECKS = ("evidence", "outcome_reason", "ending_evidence")
+# Optional per-beat direction in story.json. It never reaches the voice.
+SHOTS = (
+    "establishing", "wide", "medium", "close_up", "extreme_close_up", "two_shot",
+    "over_shoulder", "low_angle", "high_angle", "top_down", "push_in", "pull_back",
+    "orbit", "tracking", "crane", "whip_pan", "dutch", "handheld", "rack", "pov",
+)
+EXPRESSIONS = (
+    "neutral", "smile", "happy", "laugh", "surprised", "shocked", "squint",
+    "determined", "blink", "sad", "cry", "angry", "scared", "worried", "thinking",
+    "smirk", "wink", "sleepy", "confused", "disgusted", "love", "talk",
+)
+DIRECTION = ("seconds", "shot", "subject", "expression", "action", "sound")
+LONG = 90  # seconds from which the long-form story notes apply
 
 
 def require(ok, msg):
@@ -66,7 +80,9 @@ def intake():
     audience = (
         input("Audience and tone [general, playful] ").strip() or "general, playful"
     )
-    limit = int(input("Target seconds [45] ") or 45)
+    limit = int(
+        input("Target seconds, 90-120 recommended, 30 or 60 for a short [100] ") or 100
+    )
     voice = list(VOICES)[
         question(
             "English narrator",
@@ -152,6 +168,108 @@ def validate(b, lines):
             and 0 <= x.get("pause", 0) <= 10,
             "Invalid line settings",
         )
+        shots, faces = x.get("shot", []), x.get("expression", [])
+        shots = [shots] if isinstance(shots, str) else shots
+        faces = list(faces.values()) if isinstance(faces, dict) else faces
+        faces = [faces] if isinstance(faces, str) else faces
+        require(
+            isinstance(shots, list) and all(s in SHOTS for s in shots),
+            f"Unknown shot in {x['id']}. Use " + ", ".join(SHOTS),
+        )
+        require(
+            isinstance(faces, list) and all(e in EXPRESSIONS for e in faces),
+            f"Unknown expression in {x['id']}. Use " + ", ".join(EXPRESSIONS),
+        )
+        require(
+            all(
+                isinstance(x.get(k, ""), str) for k in ("subject", "action", "sound")
+            )
+            and type(x.get("seconds", 1.0)) in (int, float)
+            and x.get("seconds", 1) > 0,
+            f"Invalid direction in {x['id']}",
+        )
+
+
+def spoken(lines):
+    """Only what the voice needs, so direction edits keep the recorded take."""
+    return [{k: v for k, v in x.items() if k not in DIRECTION} for x in lines]
+
+
+def story_notes(b, lines, measured=None):
+    """Mechanical script checks. They flag, never pass, a story. See references/story-longform.md."""
+    target, notes = b["target_seconds"], []
+    est = story_seconds(lines, b["speed"], b["tail"])
+    each = [story_seconds([x], x.get("speed", b["speed"]), 0) for x in lines]
+    if each[0] > 5:
+        notes.append(
+            f"Opening beat {lines[0]['id']} reads about {each[0]:.0f} s. Land the hook image or question inside 3 s."
+        )
+    for x, s in zip(lines, each):
+        if s - x.get("pause", 0) > 8:
+            notes.append(
+                f"Beat {x['id']} speaks for about {s - x.get('pause', 0):.0f} s. Split it. No single angle or thought should run past 8 s."
+            )
+    if b["hard_limit"] and est > target:
+        notes.append(
+            f"Estimated {est:.0f} s exceeds the hard limit of {target} s. Simplify the setup and keep the ending."
+        )
+    if target >= 45 and len(lines) < target / 8:
+        notes.append(
+            f"{len(lines)} beats for {target} s. Plan at least {-(-target // 8)} so every beat can carry its own shot and turn."
+        )
+    if target < LONG:
+        return notes
+    if est < 0.85 * target:
+        notes.append(
+            f"Script estimates {est:.0f} s against a {target} s target. Add a missing story step (escalation, turn, payoff). Never pad or slow the voice."
+        )
+    if measured is not None and measured < 0.85 * target:
+        notes.append(
+            f"Recorded film runs {measured:.0f} s against a {target} s target. Develop the story or tell the creator the real length."
+        )
+    plan = [[x["shot"]] if isinstance(x.get("shot"), str) else x.get("shot", []) for x in lines]
+    missing = [
+        x["id"] for x in lines
+        if not all(x.get(k) for k in ("shot", "subject", "expression", "action"))
+    ]
+    if missing:
+        notes.append(
+            f"{len(missing)} of {len(lines)} beats lack shot, subject, expression or action: "
+            + ", ".join(missing[:8]) + ("..." if len(missing) > 8 else "")
+        )
+        return notes
+    used = {s for p in plan for s in p}
+    faces = set()
+    for x in lines:
+        e = x["expression"]
+        faces.update(e.values() if isinstance(e, dict) else [e] if isinstance(e, str) else e)
+    if not used & {"establishing", "wide"}:
+        notes.append("No establishing or wide shot. Give every location one.")
+    if not used & {"close_up", "extreme_close_up"}:
+        notes.append("No close-up. Put one on every emotional turn.")
+    if len(used) < 6:
+        notes.append(f"Only {len(used)} shot types across {len(lines)} beats. Vary the coverage.")
+    if len(faces - {"neutral", "talk", "blink"}) < 4:
+        notes.append("Fewer than four distinct emotions. Give the cast a change to play.")
+    for i in range(len(plan) - 2):
+        if plan[i] == plan[i + 1] == plan[i + 2]:
+            notes.append(
+                f"Beats {lines[i]['id']} to {lines[i + 2]['id']} repeat the shot {'+'.join(plan[i])}. Change angle, size or subject."
+            )
+            break
+    return notes
+
+
+def story_report(b, lines, measured=None):
+    words = sum(len(x["text"].split()) for x in lines)
+    est = story_seconds(lines, b["speed"], b["tail"])
+    print(
+        f"{len(lines)} beats, {words} words, estimated {est:.0f} s"
+        + (f", recorded {measured:.1f} s" if measured is not None else "")
+        + f", target {b['target_seconds']} s"
+    )
+    for note in story_notes(b, lines, measured):
+        print("Story note:", note)
 
 
 def doctor():
@@ -173,7 +291,7 @@ def doctor():
 
 def voice(d, b, lines):
     casting = [resolve(b, line) for line in lines]
-    sig = key(lines, casting, {model: adapter_hash(model) for _, model, _, _ in casting},
+    sig = key(spoken(lines), casting, {model: adapter_hash(model) for _, model, _, _ in casting},
               digest(ROOT / "scripts/speak.py"), digest(ROOT / "voices.py"))
     out = d / "audio"
     if out.exists():
@@ -238,16 +356,19 @@ def stage(d, label, sig, action):
 
 
 def run(d, cmd, shot=None):
-    import studio
-
     b, lines = read(d / "brief.json"), read(d / "story.json")
     validate(b, lines)
+    if cmd == "story":
+        return story_report(b, lines)
+    import studio
+
     voice(d, b, lines)
     c = Clock(d)
     caps = d / "captions.json"
     if not caps.exists():
         write(caps, auto_captions(c))
     print(f"{c.frames} frames, {c.length:.3f} seconds", flush=True)
+    story_report(b, lines, c.length)
     if cmd == "voice":
         return
     scene = runpy.run_path(str(d / "scene.py"))["build"](c)
@@ -420,16 +541,18 @@ def main():
     ap = argparse.ArgumentParser(
         description=__doc__,
         epilog="assets [KEY] lists or inspects shared assets. test runs the offline suites. "
-        "library runs tests and refreshes the offline dashboard.",
+        "library runs tests and refreshes the offline dashboard. "
+        "story checks a project's script and beat plan without recording.",
     )
     ap.add_argument(
         "command",
-        choices="assets test library doctor init example voice proof render finish release".split(),
+        choices="assets test library doctor init example story voice proof render finish release".split(),
     )
     ap.add_argument("project", type=Path, nargs="?", help="Project directory or asset key")
     ap.add_argument("--json", action="store_true", help="Machine-readable output for assets")
     ap.add_argument("--brief", type=Path)
     ap.add_argument("--shot")
+    ap.add_argument("--short", action="store_true", help="With example: the 16 second film")
     a = ap.parse_args()
     if a.json and a.command != "assets":
         ap.error("--json is only valid for assets")
@@ -472,7 +595,8 @@ def main():
         require(not d.is_relative_to(ROOT), "Keep projects outside the skill, e.g. ../projects/my-film")
         require(not d.exists(), "Choose a new project folder")
         if a.command == "example":
-            shutil.copytree(ROOT / "examples/scarf", d)
+            shutil.copytree(ROOT / "examples" / ("scarf" if a.short else "longform"), d)
+            (d / "credits.md").touch()
         else:
             b = read(a.brief) if a.brief else intake()
             d.mkdir(parents=True)

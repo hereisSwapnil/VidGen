@@ -6,7 +6,7 @@ Run commands beside [SKILL.md](../SKILL.md). Use `python3 run.py assets --json` 
 
 1. Honor named voices, supplied recordings, mute settings and review preferences. Select the narrator for tone and clarity. Use the character's default first, then choose a distinct speaker when two roles in a conversation share a voice. Match the performance to the script. Keep the same speaker across shots.
 2. For each line use the character key in `story.json`. An explicit voice ID wins, then the character default, then the brief narrator. Unknown or unmapped roles fall back to narration. Check the actual assignment in `audio/beats.json`. Line speed wins over all defaults. Otherwise the brief speed applies to the narrator and the preset speed to other voices.
-3. Match effects to visible contact. Use one background appropriate to the location. Choose a sparse score for dialogue, a lively one for motion or leave room for silence. Write the choices into the project and log sources in credits.md. Avoid doubling existing cues. If asked for approval, offer representative samples first.
+3. Each beat's `sound` field in story.json is the plan: a note for the director that never reaches the voice or the mix. Turn each note into a cue in `Scene.cues` or an event in `sound.json`. Match effects to visible contact. Use one background appropriate to the location. Choose a sparse score for dialogue, a lively one for motion or leave room for silence. Write the choices into the project and log sources in credits.md. Avoid doubling existing cues. If asked for approval, offer representative samples first.
 4. Run `python3 run.py voice PROJECT` before animating. Listen for pronunciation, roles, timing and pace. The proof uses dry dialogue. Check the separate tracks and final mix after the approved proof. Follow [postproduction](../references/postproduction.md).
 
 Example story with a default and an override
@@ -27,7 +27,7 @@ Use a list of events in `sound.json` at the project root. The following plays an
 ]
 ```
 
-For an effect, copy the tuple into the scene's cues list, for example `cues=[(clock.start("reply"), "chime")]`. The inventory key is `sfx_chime`. The cue name is `chime`. To add effects extend [instrumental](../engine/audio/__init__.py) and EFFECTS in [audio assets](../engine/audio/assets.py). For original music or ambience extend BEDS and bed() there. Return finite stereo samples at 48 kHz for the requested duration. Keep project-only files under the project's assets folder.
+For an effect, copy the tuple into the scene's cues list, for example `cues=[(clock.start("reply"), "chime")]`. Time a cue to the frame of its cause with the same number that drives the picture: the contact time passed to `impact_burst`, `grab_time(start)` of a `pick_up`, the start of a `recoil`. Ambience, scores and cues that suit the story sets are listed in the [story kit](story-kit.md#sound-that-matches). The visual rain effect has the library key `rain_effect`. `rain` is the ambience bed. The inventory key is `sfx_chime`. The cue name is `chime`. To add effects extend [instrumental](../engine/audio/__init__.py) and EFFECTS in [audio assets](../engine/audio/assets.py). For original music or ambience extend BEDS and bed() there. Return finite stereo samples at 48 kHz for the requested duration. Keep project-only files under the project's assets folder.
 
 ## Add a speaker
 

@@ -1,114 +1,133 @@
 # Episode record
 
-## Brief
+Fill this in order. Sections 1 to 5 are complete before voice. The guides are in the skill directory under `references/`: `development.md`, `story-longform.md`, `story-shorts.md`, `runtime.md` and `animation-engine.md`.
 
-- Format, language, audience, aspect ratio, and target duration
-- Requested output and stopping point
-- Budget range, local or hosted access, hardware, evaluation criteria, and permissions
-- Existing assets and what to preserve
-- Fictional or factual status and evidence requirements
+## 1 · Brief
 
-## Development
+- Audience, tone, target seconds, hard or flexible limit
+- What the viewer should feel, learn or discover
+- Fictional or factual, evidence needed
+- Voice, captions, sound, delivery, review mode
+- Material to preserve, restrictions, deadline, who approves
 
-| Idea | First spoken line | Visible payoff | Evidence | Effort | Decision |
-| --- | --- | --- | --- | --- | --- |
+## 2 · Premise
 
-## Story and performance before animation
+| Premise with its strange act | Lead and want | Second half | Ending changes the opening how | Showable | Buildable | Score /12 | Decision |
+| --- | --- | --- | --- | --- | --- | --- | --- |
 
-### Outcome review before voice
+- Chosen premise and structure:
+- Truth, in three plain sentences:
+- What the viewer believes until the turn, and the action that breaks it:
+- "At first ___ looks like ___. After ___ does ___, the same ___ means ___."
+- "Because ___ chose ___ when ___ went wrong, ___ happened, and now ___."
+- First image and first line:
+- Last line and final image:
 
-- What question does the opening promise to answer? What is at stake? Why could the obvious solution fail?
-- First attempt → setback → observation → different choice → consequence. If the lead did nothing, what would change?
-- For a contest, what qualifies and how is the winner chosen? Record each side's credible plan, the shared test, the visible result for each and the exact reason a viewer could give for the decision.
-- Which clue, sound or question needs an answer? Give its setup and answer shot IDs or drop it.
-- Compare two endings. What changed in someone's behavior? What still reads with the last sentence removed? Write the chosen ending and why.
-- Estimate seconds for setup, attempts, decisive action, explanation and reaction. Record the measured read, hard or flexible limit, any added time and what it makes clearer.
+## 3 · Cast and acting plan
 
-- Who is listening? What do they think will happen, and why does it matter to them?
-- Opening image and exact line → closing image and exact line. What has changed?
-- Write the cause in one sentence a listener could repeat. Record the detail removed or moved because it interrupted that explanation.
-- Which two beats could trade places? Repair the connection. Retell the dry read in a sentence without listing topics.
+| Key | Who | Look and silhouette | Wants | Public face | Private face | Expressions in order |
+| --- | --- | --- | --- | --- | --- | --- |
 
-| Event | Question it creates | Cause or action that answers it | What the narrator is doing | Stress word and pause | What the picture adds |
-| --- | --- | --- | --- | --- | --- |
+- Voice per role and why:
+- Location list with the establishing shot for each:
+- Story props, where each is first seen and where it pays:
 
-| Take | Phrase and time | Intention heard | Pronunciation and recording defects | Keep or retake and why |
+## 4 · Beat plan
+
+One row per spoken beat, mirrored in story.json. Shot and expression use the vocabularies in the long-form guide. Mark the hook, each escalation, the midpoint turn, the reversal and the last line in the first column.
+
+| Beat id and job | Start s | Est. s | Line | Shot | Subject | Expression per character | Action | Sound | Interrupt |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+
+| Plant | Beat | Its job in that scene | Payoff | Beat |
 | --- | --- | --- | --- | --- |
 
-### Narrative Shorts
+**Coverage summary**
 
-- Selected structure and why it fits the audience question
-- Two hook candidates paired with final images and lines. What does the audience expect after the first breath?
-- Which detail changes meaning? When does it first appear and when is it understood?
+- Beats, shots, average shot length:
+- Longest held angle, seconds and reason:
+- Establishing shot per location (beat ids):
+- Close-up on each emotional turn (beat ids):
+- Side of the line the camera keeps, and where it crosses:
+- Pattern interrupts with times, longest gap:
+- Words, written pauses, estimated seconds from `run.py story`:
 
-| Time and stress word | Viewer prediction before beat | New evidence or action | Gaze, contact and reaction | Sound source or deliberate quiet | Spoiler or caption overlap to fix |
+**Visual explainer scene plan**
+
+Group beats by setting or scale. Include the visuals promised in the pitch. Give each essential claim an action or comparison the viewer can follow with narration and captions off.
+
+| Scene and beat ids | Setting or scale and transition in | Claim or question | Camera subject | Visible action and result | What the viewer should be able to tell from the picture |
 | --- | --- | --- | --- | --- | --- |
 
-- Record the muted opening test, audio-only retell, proof reading time and final ten seconds with or without a prompt. Keep the stronger ending and explain why.
+## 5 · Rubric before voice
 
-### Runtime and chapter connections
+Pass or fail with a beat id or time as evidence. One fail means revise.
 
-- Full read duration, time for demonstrations, selected duration and why
-- What changes between the opening and ending? What could a listener explain after the longer version?
-
-| Chapter and time | Question inherited | Evidence or demonstration | Answer in plain speech | Exact line leading to the next chapter | Voice continuity |
+| # | Question | Draft 1 | Draft 2 | Final | Evidence |
 | --- | --- | --- | --- | --- | --- |
+| 1 | Image or question inside 3 s, no greeting | | | | |
+| 2 | Open loop by 10 s, closed on screen | | | | |
+| 3 | Named lead wants something and can lose it | | | | |
+| 4 | Three escalations that change the situation | | | | |
+| 5 | Midpoint turn at 45 to 60 percent | | | | |
+| 6 | Reversal from the lead's choice changes the opening | | | | |
+| 7 | Every plant paid, every payoff planted, three or more | | | | |
+| 8 | Nothing solved by coincidence | | | | |
+| 9 | Narration adds what the picture cannot | | | | |
+| 10 | Moral unsaid | | | | |
+| 11 | Interrupt at least every 12 s | | | | |
+| 12 | Last line lands, final image resolves muted | | | | |
+| 13 | Retold in two sentences with because and so | | | | |
+| 14 | Every beat directed, `run.py story` reports no notes | | | | |
 
-## Claims
+- Audio-only test, picture-only test, swap test:
+- For a visual explainer, do the planned pictures show the central cause and result during the corresponding spoken beats? Record the scene and beat ids.
+- Revision log: draft, what failed, what changed.
+- For a contest: what qualifies, each side's plan, the shared test, the visible result.
+
+## 6 · Claims
 
 | Script line | Source and support | Status | Revised wording |
 | --- | --- | --- | --- |
 
-## Shot plan
+## 7 · Voice
 
-- Name the hardest shot and first shot needed to understand the ending. Set proof_shot and, if needed, ending_shot in the brief.
-- For a key prop, plan its introduction, silhouette, size in frame, contrast, distinction from similar objects, close-up, contact or handoff, and reaction.
+- Estimated seconds, recorded seconds, target. If the take is under 85 percent of a target of 90 s or more, which story step was added:
 
-| Shot | In / out | Voice cue | Framing and visible action | Layers and motion | Text | Audio cue | Acceptance test |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-
-## Asset and generation log
-
-| ID | Path | Source/model, version, prompt/seed | License/credit | Status |
+| Take | Phrase and time | Intention heard | Pronunciation and recording defects | Keep or retake and why |
 | --- | --- | --- | --- | --- |
 
-## Handoff
+## 8 · Shot plan
 
-- Current stage and last approved files
-- Narration file, voice, settings, approximate or verified timing
-- Editable project or render manifest and captions
-- Remaining decision or blocker, smallest useful next step
-- Proof path and observations, final export and checks
-- Title, description, cover, and credits if requested
+Built from the beat plan after the recording. One row per shot, with times from audio/beats.json and audio/words.json.
 
-## Reference and direction record
+- Primary proof and the first shot needed to understand the ending. Set proof_shot to the main demonstration for an explainer or the hardest shot for other films. Set ending_shot in the brief if needed.
+- For a visual explainer, carry the scene plan into the shot names and acceptance tests.
+- For a key prop: introduction, silhouette, size in frame, contrast, close-up, contact or handoff, reaction.
 
-| Source and time | Coverage | Observed action and audio | Function to reuse | Original replacement |
+| Shot name | In / out s | Onset word | Shot type and move | Subject and action | Expression at in → out | Light | Sound cue | Acceptance test |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+
+## 9 · Assets
+
+| Key or ID | Shared asset or episode asset | Overrides | Source, license, credit | Status |
 | --- | --- | --- | --- | --- |
 
-- Audience question, answer, evidence status and category
-- Design sheet IDs, silhouette, palette, world scale, hero prop, fixed landmarks and caption exclusion zones
-- Clock, shot IDs, camera start and end, frame ranges [in, out), contact frames, outgoing and incoming continuity
-- Voice reference, raw take, read approval status, pronunciation, English translation reviewer and cue sheet version
+## 10 · Review and playback log
 
-| Speaker | Source in/out | Timeline start | Stress/phoneme | Action frame | SFX sample | SRT cue |
-| --- | --- | --- | --- | --- | --- | --- |
-
-## Revision and playback log
-
-- Proof review — reason for the outcome, what actually reads in the muted ending at phone size, time of the decisive action and reaction, and what the voice adds. Record the reviewer's decision for both clips and script together.
-- Master review — verify those same moments in the captioned cut. Record observed timecodes for story_and_ending and visible_payoff separately. Flag any discrepancy with the plan.
+- Proof review: reason for the outcome, what reads in the muted ending at phone size, time of the decisive action and reaction, what the voice adds. Record the reviewer's decision for both clips and the script together.
+- Coverage check on the proof: shot count, average length, any angle over 8 s, any emotional turn without a close-up, any face that does not change.
+- For a visual explainer, review the scene transitions and watch the essential demonstrations without narration or captions. Record the shot, where to find it, the visible cause and result, and any framing or timing fix. Recheck those moments in the captioned master and cite the main demonstration under visible_payoff.
+- Master review: the same moments in the captioned cut. Timecodes for story_and_ending and visible_payoff separately. Flag any difference from the plan.
 
 | Version and time | Test or device | Expected | Observed | Fix | Retest status |
 | --- | --- | --- | --- | --- | --- |
 
-- Full decode, expected frames, duration mismatch, LUFS, true peak
-- Silent read, normal-speed playback with sound, voice A/B, captions and phone review
-- Rebuild command, dependencies, source hashes, deliverable paths, approval and outstanding checks
+## 11 · Handoff
 
-## Revision decisions
-
-| Cut and event | Transfer goal | Evidence before | Single change | Evidence after | Keep or revert |
-| --- | --- | --- | --- | --- | --- |
-
-Record story, acting, camera, pace, English captions, voice and sound individually with timecodes. Keep pending checks explicit. Confirm the approved voice, shot count, duration, English coverage, rights, final playback and stream checks before release.
+- Current stage and last approved files
+- Voice, settings, measured length
+- Proof path and observations, final export and checks
+- Remaining decision or blocker, smallest next step
+- Checks not performed
+- Title, description, cover and credits if requested

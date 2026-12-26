@@ -62,6 +62,8 @@ nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;lef
 .art:not(.scene) img{bottom:10%;filter:drop-shadow(0 5px 4px #24173910)}
 .art:not(.scene):before{content:"";width:var(--shadow,42%);height:7%;bottom:6.7%;position:absolute;border-radius:50%;background:radial-gradient(ellipse,#30305143,transparent 70%);filter:blur(3px)}
 .art.scene img{height:100%;width:100%;max-height:none;max-width:none;object-fit:cover}
+.art.still img,.detail .art.still img{height:100%;width:auto;max-height:none;max-width:none;bottom:0;filter:none}
+.art.still:before{display:none}
 .art.particle{background:radial-gradient(ellipse at 48% 45%,#435875,#202d46)}
 .art.particle:not(.scene):before{display:none}
 .art.wide img{bottom:auto;max-width:88%}
@@ -183,8 +185,8 @@ function icon(key){return '<svg aria-hidden="true" class="icon-'+key+'" viewBox=
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 paths.sound='M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4';
 paths.music='M9 18V6l12-3v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0m12-3a3 3 0 1 1-6 0 3 3 0 0 1 6 0';
-const groups={"All assets":"grid",Characters:"people",Vehicles:"car",Props:"box",Environments:"mountain",Effects:"stars",Lighting:"sun",Voices:"people","Sound effects":"sound",Ambience:"sound",Music:"music"};
-const types={Characters:'Character',Vehicles:'Vehicle',Props:'Prop',Environments:'Environment',Effects:'Effect',Lighting:'Lighting',Voices:'Voice','Sound effects':'Sound effect',Ambience:'Ambience',Music:'Original music'};
+const groups={"All assets":"grid",Characters:"people",Vehicles:"car",Props:"box",Environments:"mountain",Effects:"stars",Lighting:"sun",Expressions:"people",Acting:"people",Shots:"grid",Voices:"people","Sound effects":"sound",Ambience:"sound",Music:"music"};
+const types={Characters:'Character',Vehicles:'Vehicle',Props:'Prop',Environments:'Environment',Effects:'Effect',Lighting:'Lighting',Expressions:'Expression',Acting:'Acting',Shots:'Camera shot',Voices:'Voice','Sound effects':'Sound effect',Ambience:'Ambience',Music:'Original music'};
 const tones=['#eee9ff','#fae7d6','#daeafd','#dcf3ea','#e5edfb','#fce4e8','#d8f0eb','#ffefcc','#e5e7ff','#e2effb','#fff0d6','#e3e9fd','#f8e4db','#dff2e5','#e6e5fa'];
 const results=$('#results'),search=$('#search'),dialog=$('#inspect'),saved=$('#saved');
 let bookmarks=new Set(),onlySaved=false,group='All assets',current,toastTimer,copyTimer;
@@ -209,8 +211,9 @@ function artwork(el,a){
   el.style.setProperty('--tone',tones[assets.indexOf(a)%tones.length]);
   const wide=['sleigh','santa_sleigh','bank','terrain','slab'].includes(a.key);
   el.classList.toggle('wide',wide);
-  el.classList.toggle('particle',['snow','powder','smoke','breath'].includes(a.key));
-  el.classList.toggle('scene',a.group==='Lighting');
+  el.classList.toggle('particle',!!a.particle);
+  el.classList.toggle('scene',a.group==='Lighting'||a.group==='Expressions');
+  el.classList.toggle('still',a.group==='Shots');
   el.style.setProperty('--shadow',wide?'78%':a.group==='Characters'?'43%':'62%');
   const img=el.querySelector('img');
   el.querySelector('.wave')?.remove();
@@ -242,7 +245,7 @@ function inspect(a){
   views.replaceChildren();views.hidden=a.views.length<2;
   a.views.forEach((src,i)=>{
     const b=document.createElement('button');
-    b.textContent=['Angle','Front','Side','Back'][i];b.setAttribute('aria-pressed',i===0);
+    b.textContent=(a.labels||['Angle','Front','Side','Back'])[i];b.setAttribute('aria-pressed',i===0);
     b.onclick=()=>{
       art.querySelector('img').src=src;
       art.querySelector('img').alt=a.name+' · '+b.textContent;

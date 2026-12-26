@@ -35,3 +35,27 @@ from .nature import excavator as excavator
 
 __all__ += ["research_boat", "cargo_ship", "submarine", "survey_vehicle", "excavator"]
 # end nature
+
+# everyday vehicles
+from .road import car as car
+from .road import city_bus as city_bus
+from .road import auto_rickshaw as auto_rickshaw
+from .road import scooter as scooter
+from .road import bicycle as bicycle
+from .craft import sailboat as sailboat
+from .craft import rowboat as rowboat
+from .craft import rocket as rocket
+from .craft import hot_air_balloon as hot_air_balloon
+
+__all__ += [
+    "car",
+    "city_bus",
+    "auto_rickshaw",
+    "scooter",
+    "bicycle",
+    "sailboat",
+    "rowboat",
+    "rocket",
+    "hot_air_balloon",
+]
+# end everyday

@@ -12,7 +12,7 @@ from ..camera import project
 from ..characters import _material, _palette, _skull
 from ..core import Mesh, V, ease, unit
 from ..export import _font, caption
-from ..lighting import SUNS, sunlight
+from ..lighting import NEUTRAL, SUNS, look, sunlight
 
 cv.setNumThreads(3)
 quad = """out vec2 uv;
@@ -111,7 +111,9 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.fx = ctx.vertex_array(self.post, [])
         self.snow = program(_code("spray.vert"), _code("spray.frag"))
         self.drops = ctx.buffer(reserve=490000, dynamic=True)
-        self.spray = ctx.vertex_array(self.snow, [(self.drops, "3f 4f /i", "center", "settings")])
+        self.spray = ctx.vertex_array(
+            self.snow, [(self.drops, "3f 4f 3f f /i", "center", "settings", "axis", "tint")]
+        )
         self.letters, self.field, self.signs = _textures(ctx, scene.signs)
         self.signs.use(6)
         self.letters.use(1)
@@ -146,10 +148,12 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.dynamic, self.sh = shadow(2048 * scale)
         _set_uniform(self.post, mipOffset=float(scale - 1))
         self.current = None
+        self.look = NEUTRAL.uniforms()
         for p in (self.model, self.sky, self.post, self.snow):
             _set_uniform(
                 p, letters=1, field=2, shade=3, actor=4, source=5, signs=6, texel=(1 / size[0], 1 / size[1])
             )
+            _set_uniform(p, **self.look)
 
     def _select(self, shot):
         if shot is self.current:
@@ -157,6 +161,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.current = shot
         o, scale = shot.shadow
         direction, self.dawn, self.storm = SUNS[shot.light]
+        self.look = look(shot.light).uniforms()
         self.light = unit(V(*direction))
         self.solar = sunlight(o, scale, self.light)
         self.ctx.enable(gl.DEPTH_TEST)
@@ -196,6 +201,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
             dawn=self.dawn,
             wide=ease(12, 82, focus),
             rimGain=self.current.rim,
+            **self.look,
             **m.uniforms,
         )
         _set_uniform(self.model, palette=_palette(m, self.scene.cast), trace=False)
@@ -222,6 +228,13 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
             self.land[0].render()
         if geom is not None:
             self.people.render(vertices=i.size)
+        # Second pass: painted props drawn as an ink hull behind themselves.
+        _set_uniform(self.model, hull=1.0)
+        if self.land:
+            self.land[0].render()
+        if geom is not None:
+            self.people.render(vertices=i.size)
+        _set_uniform(self.model, hull=0.0)
         self.draw_particles(self.img, flakes, args)
         ctx.disable(gl.DEPTH_TEST)
         self.final.use()
@@ -240,9 +253,13 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         eye, basis = args["eye"], args["basis"].T
         alpha_blend = (gl.ONE, gl.ONE_MINUS_SRC_ALPHA) if transparent else (gl.ZERO, gl.ONE)
         if flakes is not None and flakes.size:
-            flakes = flakes.copy()
+            if flakes.shape[1] < 11:  # original seven-column rows: round billboards, no tint
+                flakes = np.hstack([flakes, np.zeros((len(flakes), 11 - flakes.shape[1]), "f4")])
+            else:
+                flakes = flakes.copy()
             z = (eye - flakes[:, :3]) @ basis[:, 2]
-            flakes[:, 4] *= np.clip((z - 0.32) / (flakes[:, 3] * 1.3 + 0.38), 0, 1)
+            reach = np.maximum(flakes[:, 3], np.linalg.norm(flakes[:, 7:10], axis=1))
+            flakes[:, 4] *= np.clip((z - 0.32) / (reach * 1.3 + 0.38), 0, 1)
             order = np.argsort(-z)
             fl = flakes[order[(z[order] > 0.09) & (flakes[order, 4] > 0.001)]]
             if len(fl):

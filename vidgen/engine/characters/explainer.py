@@ -5,6 +5,16 @@ from ..core import roll
 from math import pi, sin, cos
 
 
+def glasses(m, h, H, frame):
+    for d in (-1, 1):
+        for y in (-0.126, 0.105):
+            m.box(h(d * 0.15, y, 0.474), (0.274, 0.023, 0.022), *frame, H)
+        for x in (0.02, 0.28):
+            m.box(h(d * x, -0.01, 0.474), (0.018, 0.24, 0.022), *frame, H)
+        m.rod(h(d * 0.28, 0.05, 0.47), h(d * 0.502, 0.05, 0), 0.012, *frame)
+    m.box(h(0, 0.026, 0.474), (0.06, 0.02, 0.023), *frame, H)
+
+
 def accessories(m, spec, h, H, body, B):
     role = spec.accessory
     navy = paint("#172944")
@@ -45,13 +55,7 @@ def accessories(m, spec, h, H, body, B):
             m.rod(b, body(0, 0.49, 0.34), 0.019, *navy)
         m.ball(body(0, 0.49, 0.35), (0.081, 0.081, 0.032), *paint("#248992"), B)
     elif role == "scientist":
-        for d in (-1, 1):
-            for y in (-0.126, 0.105):
-                m.box(h(d * 0.15, y, 0.474), (0.274, 0.023, 0.022), *navy, H)
-            for x in (0.02, 0.28):
-                m.box(h(d * x, -0.01, 0.474), (0.018, 0.24, 0.022), *navy, H)
-            m.rod(h(d * 0.28, 0.05, 0.47), h(d * 0.502, 0.05, 0), 0.012, *navy)
-        m.box(h(0, 0.026, 0.474), (0.06, 0.02, 0.023), *navy, H)
+        glasses(m, h, H, navy)
     elif role == "badge":
         m.box(body(0.135, 0.73, 0.29), (0.21, 0.14, 0.03), *paint("#fff5d6"), B)
         m.box(body(0.135, 0.75, 0.31), (0.16, 0.025, 0.016), *navy, B)

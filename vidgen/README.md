@@ -2,15 +2,25 @@
 
 ## Visual and audio asset library
 
-[Explainer topic packs](docs/topic-packs.md) lists the seven demonstration scenes and reusable subject-specific assets.
+[Story kit](docs/story-kit.md) indexes the story people, sets, everyday props, companions, vehicles, weather and lights. [Direction](docs/direction.md) covers the shot helpers, automatic coverage and acting. [Explainer topic packs](docs/topic-packs.md) lists the seven demonstration scenes and reusable subject-specific assets.
 
 [Audio guide](docs/audio.md) covers character defaults, voice models, timed effects, ambience and original scores. Open audio cards to play a sample or use the player on a mapped character.
 
-Double-click `Asset Library.html` next to this README to browse offline. It comes with the ZIP and is generated during setup if absent. Search, filter by category, save favorites in the browser, inspect model angles and copy Python snippets. The page is a snapshot of shared assets. Reopen or reload it after rebuilding.
+Double-click `Asset Library.html` next to this README to browse offline. It comes with the ZIP and is generated during setup if absent. Search, filter by category, save favorites in the browser, inspect model angles and copy Python snippets. The Expressions, Shots and Acting groups show every face, camera helper and gesture with the call that produces it. The page is a snapshot of shared assets. Reopen or reload it after rebuilding.
 
 From this directory, `python3 run.py assets` lists current keys. Use `python3 run.py assets driver` to see one example. Append `--json` to either command for agents. Run `python3 run.py library` to test and regenerate the page, or `python3 ../build.py` in the source repository to also package the updated ZIP. See [how to add assets](docs/asset-library.md) for file placement, discovery rules and testing.
 
 Start by telling a coding agent **“Read SKILL.md and use VidGen. Ask me the production choices, then make my film.”** The agent writes the story and scene in this workspace. The runner turns those inputs into repeatable media. A shell alone cannot invent a finished episode.
+
+## What a film is by default
+
+A 90 to 120 second vertical story with a developed script, 22 to 40 shots and acted characters. Shorter and longer films are available on request.
+
+- [Long-form stories](references/story-longform.md): the twelve point contract, eight structures with beat sheets for 90, 120 and 180 seconds, the rubric and rewrites.
+- [Runtime](references/runtime.md): word and beat budgets and the read-time estimator.
+- [Development](references/development.md): premises, pitches and engineering the turn.
+- [Short structures](references/story-shorts.md): 15 to 60 seconds.
+- [Wrong Address](examples/longform/plan.md): a complete 100 second story plan with per-beat shot, expression and action in [story.json](examples/longform/story.json).
 
 ## Setup
 
@@ -29,10 +39,12 @@ Setup creates sibling runtime/render and runtime/voice environments. The two Num
 
 An existing environment can invoke vidgen.py directly with VIDGEN_VOICE_PYTHON set to the absolute speech interpreter path. The skill can also be copied to an agent's skills directory. Ensure its parent is writable or use the direct route. Review scene.py before running third-party projects. It executes local Python code.
 
-## Reproduce The Red Scarf
+## Reproduce the example film
+
+`example` copies the 105 second film [Wrong Address](examples/longform/plan.md). Add `--short` for the 16 second Red Scarf. The commands below use the short film's folder name. Any new folder works.
 
 ```sh
-python3 run.py example ../projects/scarf-demo
+python3 run.py example ../projects/scarf-demo --short
 python3 run.py proof ../projects/scarf-demo
 ```
 
@@ -50,7 +62,10 @@ The [Santa asset guide](docs/santa.md) covers the reusable Santa Claus rig, rein
 
 ```sh
 python3 run.py init ../projects/my-film
-# Complete the outcome review in episode.md, then write story.json and credits.md.
+# Develop the premise, write story.json with a shot, expression and action per beat,
+# complete sections 1 to 5 of episode.md including the rubric, and write credits.md.
+python3 run.py story ../projects/my-film
+# Clear the story notes, then record.
 python3 run.py voice ../projects/my-film
 # Author scene.py, review captions.json and choose the proof shot.
 python3 run.py proof ../projects/my-film
@@ -60,11 +75,15 @@ python3 run.py finish ../projects/my-film
 python3 run.py release ../projects/my-film
 ```
 
-Use init with --brief path/to/brief.json to supply the [same fields as this example](examples/scarf/brief.json). Set review to user or agent. Set captions to phrases, words, srt or none. Music is a linear gain between 0 and 2. Set effects=false to mute Foley and ambience. Set voice to any ID in the Voices group. Optional proof_shot selects the most difficult shot. The default proof is the opening. Command line --shot overrides the choice.
+Use init with --brief path/to/brief.json to supply the [same fields as this example](examples/longform/brief.json). The interactive intake suggests 100 seconds. Set review to user or agent. Set captions to phrases, words, srt or none. Music is a linear gain between 0 and 2. Set effects=false to mute Foley and ambience. Set voice to any ID in the Voices group. Optional proof_shot selects the most difficult shot. The default proof is the opening. Command line --shot overrides the choice.
 
-Use [story.json](examples/scarf/story.json) as the beat format. Every line requires a unique lowercase ID and spoken text. It can override voice, speed and pause in seconds. Split longer thoughts naturally. Avoid long sentences as one cue. The default speed is specified in the brief. hard_limit=true enforces a maximum including pauses and the tail. A target alone is advisory. Exact durations require an editorial timing pass.
+Use [story.json](examples/longform/story.json) as the beat format. The [short example](examples/scarf/story.json) shows the minimum. Every line requires a unique lowercase ID and spoken text. It can override voice, speed and pause in seconds. Split longer thoughts naturally. Avoid long sentences as one cue. The default speed is specified in the brief. hard_limit=true enforces a maximum including pauses and the tail. A target alone is advisory. Exact durations require an editorial timing pass.
 
-[Scene authoring](references/animation-engine.md) · [API](engine/SCENE_API.md) · [postproduction and troubleshooting](references/postproduction.md) · [component notices](notices/README.md)
+Each line can also carry direction that never reaches the voice: `seconds` (estimate), `shot` (one name or a list), `subject`, `expression` (one name or a map of character to name), `action` and `sound`. Shot and expression names are checked against the vocabularies in [writing for the screen](references/story-longform.md#writing-for-the-screen). Editing direction keeps the recorded take.
+
+`python3 run.py story PROJECT` needs no voice runtime. It validates the brief and beats, prints beats, words and an estimated length, and lists story notes: a slow opening, a beat that speaks for more than 8 seconds, too few beats for the target, and for targets of 90 seconds or more a script that estimates under 85 percent of the target, beats without direction, missing establishing shots or close-ups, repeated shots and too few distinct emotions. `voice` and later commands print the same notes with the recorded length. Notes never block a build. They flag problems and cannot pass a story. Use the [rubric](references/story-longform.md#self-review-rubric) for that.
+
+[Scene authoring, coverage and acting](references/animation-engine.md) · [API](engine/SCENE_API.md) · [postproduction and troubleshooting](references/postproduction.md) · [component notices](notices/README.md)
 
 ## Proof review
 

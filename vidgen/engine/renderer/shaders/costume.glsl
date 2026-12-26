@@ -105,51 +105,164 @@ vec3 clothes(float who){
 }
 
 
+// Faces of the customisable cast are drawn from palette rows 9 and up, which
+// engine/characters/faces.py blends per frame: brows, lids, pupils and mouth.
+float soft(float d,float w){return 1.-smoothstep(-w,w,d);}
+float heartShape(vec2 p){
+    p.x=abs(p.x);
+    if(p.y+p.x>1.)return length(p-vec2(.25,.75))-.3536;
+    vec2 a=p-vec2(0.,1.),b=p-.5*max(p.x+p.y,0.);
+    return sqrt(min(dot(a,a),dot(b,b)))*sign(p.x-p.y);
+}
+float dropShape(vec2 d,float r){
+    return d.y>0.?abs(d.x)-r*(1.-d.y/(2.3*r)):length(d)-r;
+}
 vec3 beanFace(vec2 p,vec3 c,float who){
-    float side=sign(p.x);
+    float aa=.7*(length(dFdx(p))+length(dFdy(p)))+.0004;
+    float side=p.x<0.?-1.:1.;
     vec2 q=vec2(abs(p.x),p.y);
-    vec3 eyeInk=palette[slot+7], lips=palette[slot+8];
+    vec3 eyeInk=palette[slot+7],lips=palette[slot+8],skin=palette[slot+1],hairTint=palette[slot+4];
+    vec3 fa=palette[slot+9],fb=palette[slot+10],fc=palette[slot+11],fd=palette[slot+12],fe=palette[slot+13];
+    vec3 ff=palette[slot+14],fg=palette[slot+15],fh=palette[slot+16],fi=palette[slot+17];
+    int flags=int(fi.z+.5);
+    bool whites=(flags&1)!=0,lashes=(flags&2)!=0,full=(flags&4)!=0,elder=(flags&8)!=0;
     vec2 e=q-vec2(.148,-.014);
-    bool worried=mood==2||mood==6;
-    float slope=worried?-.38:mood==4?.43:wardrobe>0?-.045:.19;
-    if(who==17.){
-        float arch=.119-2.9*sq(e.x)+(worried||mood==4?slope:0.)*e.x;
-        if(abs(e.x)<.088&&abs(e.y-arch)<.024)c=palette[slot+4];
-    }else if(bar(e,vec2(-.076,.125-.076*slope),vec2(.074,.125+.074*slope))<.015)c=eyeInk;
-    if(mood==5||mood==3){
-        if(abs((mood==3?abs(e.y):e.y)-.018+.46*e.x)<.014&&abs(e.x)<.07)c=eyeInk;
-    }else{
-        float d=length(e*vec2(1.,.91));
-        if(wardrobe>0||worried||who==14.||who==15.||who==17.){
-            if(d<.094)c=eyeInk;
-            if(d<.071)c=vec3(1.);
-        }
-        vec2 pupil=e+vec2(.011*side,.008);
-        if(length(pupil*vec2(1.,.78))<.047)c=eyeInk;
-        if(length(pupil-vec2(-.009*side,.024))<.014)c=vec3(1.);
-        if(mood==4||(wardrobe==0&&!worried&&who!=16.&&who!=17.)){
-            float y=e.y-.018-slope*e.x;
-            if(y>0.&&d<.103)c=palette[slot+1];
-            if(abs(y)<.014&&abs(e.x)<.093)c=eyeInk;
-        }
+
+    // Cheeks: a wider flush, then three hatch strokes when it is strong.
+    c=mix(c,palette[slot+6],.6*fh.y*exp(-sq((q.x-.262)/.085)-sq((q.y+.135)/.05)));
+    if(fh.y>.5){
+        vec2 h=q-vec2(.262,-.137);
+        float u=h.x-.5*h.y;
+        float stroke=max(abs(u-.042*clamp(floor(u/.042+.5),-1.,1.))-.006,abs(h.y)-.027);
+        c=mix(c,palette[slot+6]*.82,.75*sat(2.*fh.y-1.)*soft(stroke,aa));
     }
+    if(elder){
+        float d=min(abs(p.y-.243+.5*sq(p.x))+step(.15,q.x),abs(p.y-.198+.5*sq(p.x))+step(.1,q.x));
+        d=min(d,bar(e,vec2(.108,.012),vec2(.146,.032)));
+        d=min(d,bar(e,vec2(.11,-.022),vec2(.148,-.038)));
+        d=min(d,abs(e.y+.122-1.3*sq(e.x))+step(.062,abs(e.x)));
+        d=min(d,bar(q,vec2(.098,-.115),vec2(.128,-.2)));
+        c=mix(c,c*.78,soft(d-.0052,aa));
+    }
+    if((flags&32)!=0)
+        c=mix(c,hairTint*(.93+.07*sin(q.x*95.+p.y*38.)),soft(p.y+.262-1.25*sq(q.x),aa));
+    if((flags&16)!=0){
+        vec2 d=q-vec2(.07,-.148);
+        c=mix(c,hairTint*.94,soft(length(vec2(d.x*.58,d.y+.3*d.x+.012*sin(q.x*20.)))-.04,aa));
+    }
+
+    // Brows.
+    float lift=fa.x+fa.z*(side>0.?1.:-.4)+.07*(fb.y-1.);
+    float curve=who==17.?2.9:lashes?1.7:elder?.9:0.;
+    float reach=who==17.?.088:.076;
+    float bx=clamp(e.x,-reach,reach);
+    float by=.125+lift+fa.y*bx-curve*(bx*bx-.35*reach*reach);
+    float db=length(vec2(e.x-bx,(e.y-by)/sqrt(1.+sq(fa.y-2.*curve*bx))))-(who==17.?.024:lashes?.0108:.015);
+    c=mix(c,who==17.?hairTint:elder?mix(hairTint,eyeInk,.3):lashes?mix(eyeInk,skin,.16):eyeInk,soft(db,aa));
+
+    // Eyes: the visible opening is an ellipse cut by two lids that meet on a
+    // curved line when shut.
+    float es=fb.y;
+    vec2 r=es*vec2(.073,.081);
+    float wk=side>0.?fe.x:0.;
+    float open=sat(fb.x*(1.-wk));
+    float nx=e.x/r.x;
+    float y0=mix(fc.y,1.,wk)*.036*(1.-2.*min(nx*nx,1.4));
+    float lidSlope=.9*fa.y*sat(5.*fb.z);
+    float lidTop=r.y*(1.-2.*fb.z);
+    float yt=mix(y0,lidTop+lidSlope*e.x,open);
+    float yb=mix(y0,-r.y*(1.-2.*fc.x)-.5*fc.x*r.y*nx*nx,open);
+    float region=max((length(e/r)-1.)*r.x,max(e.y-yt,yb-e.y));
+    float rim=mix(.0135,.0215,open);
+    float eyeA=1.-fc.z;
+    if(whites){
+        c=mix(c,eyeInk,eyeA*soft(region-rim-(lashes&&e.y>.5*(yt+yb)?.009:0.),aa));
+        c=mix(c,vec3(1.),eyeA*soft(region,aa));
+    }else if(fb.z>.02||open<.98)
+        c=mix(c,eyeInk,eyeA*soft(max(abs(e.y-yt)-.013,abs(e.x)-1.27*r.x),aa));
+    float inside=eyeA*soft(region,aa);
+    vec2 pr=fd.x*vec2(.047,.06)*mix(1.,es,.6);
+    vec2 pd=e-vec2(side*(-.011+.03*fd.y),-.008+.027*fd.z)*es;
+    float iris=inside*(1.-fh.z)*soft((length(pd/pr)-1.)*pr.x,aa);
+    c=mix(c,eyeInk,iris);
+    c=mix(c,eyeInk+vec3(.34,.22,.17),.6*iris*smoothstep(-.15,-.95,pd.y/pr.y)*step(.6,fd.x));
+    c=mix(c,vec3(1.),inside*(1.-fh.z)*soft(length(pd-vec2(-.012*side,.024)*fd.x)-.0145*fd.x,aa));
+    c=mix(c,vec3(1.),.85*iris*soft(length(pd-vec2(.017*side,-.027)*fd.x)-.0065*fd.x,aa));
+    if(fh.z>0.){
+        float dh=heartShape((e-vec2(0.,-.066*es))/(.128*es))*.128*es;
+        c=mix(c,vec3(.97,.19,.36),fh.z*eyeA*soft(dh,aa));
+        c=mix(c,vec3(1.,.8,.85),fh.z*eyeA*soft(length(e-vec2(-.032*side,.03)*es)-.011,aa));
+    }
+    if(fc.z>0.)
+        c=mix(c,eyeInk,fc.z*soft(max(abs(abs(e.y)-(.038-.47*e.x))-.016,abs(e.x)-.074),aa));
+    if(lashes){
+        float dl=1.;
+        for(int i=0;i<3;i++){
+            float fx=(.46+.26*float(i))*r.x;
+            float fn=fx/r.x;
+            float base=min(r.y*sqrt(max(0.,1.-fn*fn)),
+                mix(mix(fc.y,1.,wk)*.036*(1.-2.*fn*fn),lidTop+lidSlope*fx,open))+.5*rim;
+            vec2 dir=normalize(vec2(.4+.32*float(i),mix(-.55,1.-.34*float(i),open)));
+            dl=min(dl,bar(e,vec2(fx,base),vec2(fx,base)+dir*(.031+.007*float(i)))-.0056);
+        }
+        c=mix(c,eyeInk,eyeA*soft(dl,aa));
+    }
+    if(fh.x>0.){
+        vec3 water=vec3(.45,.8,1.);
+        float fall=fract(sec*.55+.37*side);
+        vec2 d=q-vec2(.176,-.118-.17*fall);
+        float fade=fh.x*(1.-smoothstep(.72,1.,fall));
+        c=mix(c,mix(c,water,.5),fh.x*soft(bar(q,vec2(.176,-.085),vec2(.176,-.118-.17*fall))-.0075,aa));
+        float dd=dropShape(d,.023);
+        c=mix(c,water*.6,fade*soft(dd-.0075,aa));
+        c=mix(c,water,fade*soft(dd,aa));
+        c=mix(c,vec3(1.),fade*soft(length(d-vec2(-.008,-.004))-.0065,aa));
+    }
+    if(fi.x>0.&&side>0.){
+        vec2 d=p-vec2(.3,.12-.012*sin(sec*5.));
+        float dd=dropShape(d,.024);
+        c=mix(c,vec3(.27,.5,.8),fi.x*soft(dd-.0075,aa));
+        c=mix(c,vec3(.66,.89,1.),fi.x*soft(dd,aa));
+        c=mix(c,vec3(1.),fi.x*soft(length(d-vec2(-.009,-.004))-.007,aa));
+    }
+
+    // Noses.
     if(who==14.){
         if(length((p+vec2(0.,.079))*vec2(.8,1.))<.032)c=lips;
         if(length((p+vec2(0.,.079))*vec2(.8,1.))<.021)c=vec3(.93,.52,.27);
         if(length(vec2(mod(q.x-.007,.038)-.019,q.y+.108+.011*cos(85.*q.x)))<.009&&abs(q.x-.268)<.054)c=vec3(.71,.248,.126);
+    }else if(who==15.)c=mix(c,eyeInk,soft(bar(p,vec2(.005,-.044),vec2(-.013,-.106))-.009,aa));
+    else if((flags&128)!=0)c=mix(c,c*.8,soft(bar(p,vec2(.012,-.064),vec2(-.005,-.1))-.0078,aa));
+
+    // Mouth: one outline that opens between an upper and a lower curve.
+    float mw=fe.y,mo=ff.x,mr=ff.y;
+    vec2 m=vec2(p.x-fg.z,p.y+.195);
+    float xc=clamp(m.x,-mw,mw),tn=xc/mw;
+    float base=fe.z*(tn*tn-.35)+fg.x*xc+.012*fg.y*sin(62.*xc+1.);
+    float prof=mix(1.-tn*tn,sqrt(max(0.,1.-tn*tn)),mr);
+    float up=base+.5*mo*mr*prof,lo=base-mo*(1.-.5*mr)*prof;
+    float line=.0125,lipU=0.,lipL=0.;
+    if(full){
+        float body=pow(max(0.,1.-tn*tn),.6);
+        lipU=.023*body*(1.-.36*exp(-sq(tn/.2)));
+        lipL=.031*body;
+        line=.0035;
     }
-    if(who==15.&&bar(p,vec2(.005,-.044),vec2(-.013,-.106))<.009)c=lips;
-    if(mood==2||mood==3){
-        if(length((p+vec2(0.,.199))*vec2(1.,.84))<.061)c=lips;
-    }else if(mood==1||mood==5){
-        float y=p.y+.17-.065*p.x;
-        if(who==14.){
-            if(abs(y+.044-4.*q.x*q.x)<.013&&q.x<.108)c=lips;
-        }else{
-            if(q.x<.143&&y<.014&&y>4.65*q.x*q.x-.084)c=lips;
-            if(y<-.009&&y>4.65*q.x*q.x-.059)c=vec3(1.);
-        }
-    }else if(q.x<.087&&abs(p.y+.195+(mood==6?3.:0.)*q.x*q.x)<.012)c=lips;
+    vec2 gap=vec2(abs(m.x)-mw,max(m.y-up,lo-m.y));
+    vec2 lip=vec2(gap.x-line,max(m.y-up-lipU,lo-lipL-m.y)-line);
+    c=mix(c,lips,soft(length(max(lip,0.))+min(max(lip.x,lip.y),0.),aa));
+    if(full)c=mix(c,lips*.52,(1.-smoothstep(0.,.012,mo))*soft(max(abs(m.y-base)-.0034,abs(m.x)-.9*mw),aa));
+    if(mo>.002){
+        vec3 cave=vec3(.31,.07,.13);
+        vec2 tr=vec2(.62*mw,.42*mo);
+        vec2 tc=vec2(0.,-.35*fe.z-mo*(1.-.5*mr)+.3*mo);
+        cave=mix(cave,vec3(.95,.43,.48),fi.y*soft((length((m-tc)/tr)-1.)*tr.x,aa));
+        float bite=soft(mix(up,lo,ff.z)-m.y,aa)*step(.01,ff.z);
+        vec3 tooth=vec3(1.);
+        if((flags&64)!=0&&(abs(fract(m.x*23.)-.5)<.075||abs(m.y-.5*(up+lo))<.0045))tooth=vec3(.5,.42,.5);
+        cave=mix(cave,tooth,bite);
+        c=mix(c,cave,smoothstep(.002,.014,mo)*soft(length(max(gap,0.))+min(max(gap.x,gap.y),0.),aa));
+    }
     return c;
 }
 vec3 beanClothes(float who){
@@ -170,8 +283,41 @@ vec3 beanClothes(float who){
         float x=abs(Q.x),y=Q.y;
         bool front=Q.z>0.;
         float seam=abs(x-.21);
-        if(y<.12)base*=.68;
-        if(wardrobe==1){ // cardigan, V-neck, ribbed bands and patch pockets
+        if(y<.12&&wardrobe<9)base*=.68;
+        if(wardrobe==9){ // dress: scoop neck, sash and a hem band
+            if(abs(y-.53)<.034)base=trim;
+            if(abs(y-.53)<.034&&front&&length(Q.xy-vec2(.1,.53))<.03)base=trim*.8;
+            if(y<-.25&&fract(y*9.2+.2)<.2)base=mix(base,trim,.85);
+            if(front){
+                float scoop=length(vec2(x,(y-1.07)*.86));
+                if(scoop<.2)base=trim;
+                if(scoop<.172)base=palette[slot+1];
+            }
+        }else if(wardrobe==10){ // blouse over a pleated skirt
+            if(y<.53){
+                base=trim*(.9+.1*sin(atan(Q.x,Q.z)*18.));
+                if(y>.47)base=ink;
+                if(fract(y*7.+.1)<.1&&y<-.05)base*=.72;
+            }else if(front){
+                float collar=(y-.78)*.8;
+                if(x<collar)base=palette[slot+1];
+                if(abs(x-collar)<.03&&y>.76)base=vec3(1.,.96,.9);
+                if(x<.011&&y<.78)base*=.7;
+                if(length(vec2(x,mod(y,.11)-.055))<.017&&y<.76)base=trim;
+            }
+        }else if(wardrobe==11){ // kurta: placket, border and side slits
+            if(y<-.36)base=trim;
+            if(y<-.3&&y>-.36&&fract(atan(Q.x,Q.z)*5.)<.5)base=trim;
+            if(abs(Q.z)<.03&&y<-.08)base*=.45;
+            if(front){
+                if(x<.036&&y>.55)base=trim;
+                if(x<.008&&y>.55)base*=.6;
+                float scoop=length(vec2(x,(y-1.07)*.9));
+                if(scoop<.18)base=trim;
+                if(scoop<.15)base=palette[slot+1];
+                if(length(vec2(x,mod(y,.1)-.05))<.013&&y>.56&&y<.86)base=ink;
+            }
+        }else if(wardrobe==1){ // cardigan, V-neck, ribbed bands and patch pockets
             if(y<.15||y>.96)base=mix(base,trim,.46);
             if(front){
                 float neck=(y-.71)*.74;

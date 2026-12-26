@@ -12,6 +12,8 @@ STEEL = "#93b0bf"
 GREEN = "#259973"
 SKY = "#6bd3e6"
 WOOD = "#ac693d"
+GLASS = "#2c4a68"
+_X = np.array([[0.0, 1, 0], [-1, 0, 0], [0, 0, 1]])  # lathe axis along local +X
 
 
 def eye(f, p, r):
@@ -42,17 +44,35 @@ def face(f, x, y, z, s=1):
     )
 
 
-def wheel(f, x, y, z, r):
-    f.ball((x, y, z), (0.42 * r, r, r), INK)
+def wheel(f, x, y, z, r, *, width=0.42, hub=STEEL, spin=0, tyre=INK):
+    """Road wheel on the local X axis: shouldered tyre, dished rim, cap and five nuts."""
+    w = width * r
+    f.turned(
+        (x, y, z),
+        [0.56 * r, 0.8 * r, 0.95 * r, r, r, 0.95 * r, 0.8 * r, 0.56 * r],
+        [-0.72 * w, -0.96 * w, -0.86 * w, -0.5 * w, 0.5 * w, 0.86 * w, 0.96 * w, 0.72 * w],
+        tyre,
+        _X,
+        n=28,
+    )
+    f.turned(
+        (x, y, z),
+        [0.001, 0.3 * r, 0.52 * r, 0.6 * r, 0.6 * r, 0.52 * r, 0.3 * r, 0.001],
+        [-0.8 * w, -0.8 * w, -0.66 * w, -0.78 * w, 0.78 * w, 0.66 * w, 0.8 * w, 0.8 * w],
+        hub,
+        _X,
+        n=24,
+        finish="metal",
+    )
     for d in (-1, 1):
-        for i in range(6):
-            a = i * np.pi / 3
+        f.ball((x + d * 0.8 * w, y, z), (0.1 * r, 0.17 * r, 0.17 * r), tyre)
+        for i in range(5):
+            a = spin + i * 2 * np.pi / 5
             f.ball(
-                (x + d * 0.446 * r, y + 0.27 * r * np.cos(a), z + 0.27 * r * np.sin(a)),
-                0.047 * r,
-                INK,
+                (x + d * 0.76 * w, y + 0.37 * r * np.cos(a), z + 0.37 * r * np.sin(a)),
+                0.052 * r,
+                tyre,
             )
-        f.ball((x + d * 0.35 * r, y, z), (0.12 * r, 0.51 * r, 0.51 * r), STEEL)
 
 
 def panel(f, x, y, z, w, h, color):

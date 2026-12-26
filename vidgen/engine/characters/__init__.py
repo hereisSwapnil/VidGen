@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from functools import lru_cache
 from math import cos, pi, sin
 
@@ -6,10 +7,13 @@ from PIL import ImageColor
 from scipy.interpolate import PchipInterpolator
 
 from ..core import V, align, lathe, lerp, roll, rot, tilt, unit, up
-from .presets import _EXPRESSIONS, _STYLES, _WARDROBES
+from .faces import EXPRESSIONS as EXPRESSIONS
+from .faces import ROWS, acting, face_rows, legacy
+from .presets import _STYLES, _WARDROBES
 from ..asset_geometry import paint
 from .presets import CharacterSpec as CharacterSpec
-from .explainer import accessories
+from .explainer import accessories, glasses
+from .human import FIGURES, SKIRTS, arm, earrings, hairstyle, leg, neck, nose, skirt, solve, torso
 from .santa import santa_costume, santa_limb
 from .reindeer import reindeer as reindeer
 
@@ -19,25 +23,34 @@ def _rgb(value):
     return np.array(ImageColor.getrgb(value)) / 255
 
 
-def _material(m, spec, expression):
+def _material(m, spec, expression, act=None):
     who = _STYLES.index(spec.style)
-    key = (spec, expression or spec.expression)
+    expression = expression or spec.expression
+    if expression not in EXPRESSIONS:
+        raise ValueError(f"Unknown expression {expression!r}")
+    # A plain expression keeps the two-part key. Acting adds its values.
+    key = (spec, expression, act) if act else (spec, expression)
     if key not in m.materials:
         m.materials.append(key)
     return who, m.materials.index(key)
 
 
 def _palette(m, cast):
-    data = np.zeros((18, 9, 3), "f4")
+    """Rows per material: codes, eight colours, then the face from faces.PARAMS."""
+    data = np.zeros((18, ROWS, 3), "f4")
     if len(m.materials) > len(data):
         raise ValueError("At most 18 distinct materials in one frame")
-    for j, (spec, expression) in enumerate(m.materials):
+    for j, (spec, expression, *act) in enumerate(m.materials):
+        act = act[0] if act else None
         data[j, 0] = (
             _STYLES.index(spec.style),
-            _EXPRESSIONS.index(expression) + 8 * _WARDROBES.index(spec.wardrobe),
+            # The seven original moods keep this code. Newer faces pass the
+            # nearest one for the winter cast and are drawn from rows 9 up.
+            legacy(expression, act) + 8 * _WARDROBES.index(spec.wardrobe),
             cast.index(spec) + 1 if spec in cast else 0,
         )
-        data[j, 1:] = [
+        data[j, 9:] = face_rows(spec, expression, act)
+        data[j, 1:9] = [
             _rgb(c)
             for c in (
                 spec.skin,
@@ -87,6 +100,54 @@ def _skull(m, head, H, who, spec, slot):
     m.add(p @ H.T + head, 4, slot, uv=uv)
 
 
+@dataclass(frozen=True)
+class Rig:
+    """Proportions pose() uses, in rig units from the hip, before scale."""
+
+    legs: float  # hip height above the ground
+    width: float  # torso half width
+    shoulder: float  # shoulder half width
+    shoulder_y: float  # shoulder height above the hip
+    neck: float  # extra head height
+    upper: float  # shoulder to elbow
+    fore: float  # elbow to hand
+    rest: tuple  # resting hand as (side, up from the hip, forward)
+    sway: float  # resting hand bob
+    phase: float  # idle sway phase
+    ik: bool  # two-bone limbs with real elbows and knees
+
+    @property
+    def reach(self):
+        """Longest shoulder-to-hand distance before the arm stretches."""
+        return self.upper + self.fore
+
+    @property
+    def head(self):
+        """Head centre above the hip."""
+        return 1.49 + self.neck
+
+
+@lru_cache(None)
+def rig(spec):
+    """The one source for limb lengths, shoulders and resting hands of a character."""
+    who = _STYLES.index(spec.style)
+    legs = {4: 1.184, 5: 1.59, 6: 1.48}.get(who, 1.36)
+    width = 0.54 if spec.style == "santa" else {4: 0.50, 5: 0.31, 7: 0.417}.get(who, 0.36)
+    sway = min(who, 13)
+    fig = FIGURES.get(spec.build)
+    if spec.style == "santa":
+        return Rig(legs, width, 0.39, 0.872, 0, 0.48, 0.48, (width + 0.136, 0.036, 0.094), 0.05, sway, False)
+    shoulder = fig.shoulder if fig else min(0.39, width * 0.92)
+    upper, fore = (fig.upper, fig.fore) if fig else (0.58, 0.58)
+    # Arms hang just short of straight, a little out from the hip.
+    out = 0.13 if fig else width + 0.136 - shoulder
+    drop = ((0.985 * (upper + fore)) ** 2 - out * out - 0.06**2) ** 0.5
+    rest = (shoulder + out, 0.872 - drop, 0.094)
+    if fig:
+        return Rig(fig.legs, shoulder + 0.03, shoulder, 0.872, fig.neck, upper, fore, rest, 0.012, sway, True)
+    return Rig(legs, width, shoulder, 0.872, 0, upper, fore, rest, 0.02, sway, True)
+
+
 def mitten(m, hand, elbow, d, B):
     arm = unit(hand - elbow)
     m.ball(hand, 0.083, 8, 2)
@@ -101,8 +162,8 @@ def fringe(m, q, B, o, k, c):
         m.rod(o + B @ a, o + B @ b, 0.009, k, c, 7)
 
 
-def outfit(m, hip, B, head, H, spec, expression=None):
-    who, slot = _material(m, spec, expression)
+def outfit(m, hip, B, head, H, spec, expression=None, *, gaze=None, talk=0.0, blink=0.0, blend=None):
+    who, slot = _material(m, spec, expression, acting(gaze, talk, blink, blend))
     m.shape(
         hip,
         [0.001, 0.249, 0.327, 0.365, 0.382, 0.347, 0.33, 0.31, 0.23, 0.001],
@@ -189,9 +250,27 @@ def pose(
     id=None,
     expression=None,
     scale=1,
+    *,
+    gaze=None,
+    talk=0.0,
+    blink=0.0,
+    blend=None,
+    shrug=0.0,
+    _rig=False,
 ):
+    """Build one character. Returns the head centre and head axes.
+
+    Face acting, all optional and layered on the expression:
+    gaze=(x, y) moves the pupils, each from -1 to 1, +x to the character's left
+    and +y up. talk is 0..1 mouth openness for speech. blink is 0..1 lid
+    closure. blend=(name, weight) cross-fades toward a second expression.
+    shrug is 0..1 shoulder lift. Limb lengths and resting hands come from rig().
+    """
     if not np.isfinite(scale) or scale <= 0:
         raise ValueError("Expected positive finite scale")
+    act = acting(gaze, talk, blink, blend)
+    if not _rig:
+        scale = scale * spec.height
     if scale != 1:
         # Pose in rig units, keeping explicit hand and foot targets in world space.
         o = np.asarray(o)
@@ -225,6 +304,12 @@ def pose(
                 local_hands,
                 id,
                 expression,
+                gaze=gaze,
+                talk=talk,
+                blink=blink,
+                blend=blend,
+                shrug=shrug,
+                _rig=True,
             )
         finally:
             m.eye = eye
@@ -236,28 +321,33 @@ def pose(
             for name, d, anchor, a, b in m.contacts[contacts:]
         ]
         return world(head), H
-    who, slot = _material(m, spec, expression)
+    who, slot = _material(m, spec, expression, act)
     o = np.asarray(o)
     A = rot(yaw)
     B = A @ roll(bank) @ tilt(lean)
-    phase = min(who, 13)
+    R = rig(spec)
+    phase = R.phase
     H = A @ rot(turn) @ roll(bank * 1.1 + 0.043 * sin(t * 4 + phase)) @ tilt(nod)
-    L = {4: 1.184, 5: 1.59, 6: 1.48}.get(who, 1.36)
-    w = {4: 0.50, 5: 0.31, 7: 0.417}.get(who, 0.36)
-    if spec.style == "santa":
-        w = 0.54
+    L, w = R.legs, R.width
+    fig = FIGURES.get(spec.build)
     hip = o + A @ V(0.031 * sin(t * 4 + phase), L + 0.014 * sin(t * 6 + phase) + bob, 0)
-    head = hip + B @ V(0, 1.49, 0.082)
-    m.shape(
-        hip,
-        w * V(0.009, 0.54, 0.78, 0.953, 1.056, 1.01, 0.934, 0.87, 0.61, 0.001),
-        [0, 0.003, 0.026, 0.067, 0.25, 0.53, 0.9, 1.02, 1.1, 1.136],
-        5,
-        slot,
-        B,
-        33,
-        0.84,
-    )
+    head = hip + B @ V(0, 1.49 + (fig.neck if fig else 0), 0.082)
+    if fig:
+        torso(m, hip, B, slot, fig)
+        neck(m, hip, B, head, spec, fig)
+    else:
+        m.shape(
+            hip,
+            w * V(0.009, 0.54, 0.78, 0.953, 1.056, 1.01, 0.934, 0.87, 0.61, 0.001),
+            [0, 0.003, 0.026, 0.067, 0.25, 0.53, 0.9, 1.02, 1.1, 1.136],
+            5,
+            slot,
+            B,
+            33,
+            0.84,
+        )
+    if spec.wardrobe in SKIRTS:
+        skirt(m, t, hip, B, slot, spec, fig, w, phase)
     _skull(m, head, H, who, spec, slot)
 
     def h(x, y, z):
@@ -268,6 +358,8 @@ def pose(
 
     if spec.style == "santa":
         santa_costume(m, spec, h, H, body, B)
+    elif spec.hairstyle and who != 14:
+        hairstyle(m, t, head, H, B, who, slot, spec, lambda: _hair(m, head, H, who, slot), phase)
     elif spec.wardrobe and who in (13, 16):
         _hair(m, head, H, who, slot)
         if who == 13:
@@ -515,9 +607,15 @@ def pose(
                 H,
                 57,
             )
+    if spec.hairstyle and who == 14:
+        hairstyle(m, t, head, H, B, who, slot, spec, None, phase)
     if spec.wardrobe:
         # Soft cuffs and collar follow the torso. Footwear follows each contact.
-        m.ball(body(0, 1.01, 0), (0.329, 0.087, 0.28), *paint(spec.clothes), B)
+        if not fig:
+            m.ball(body(0, 1.01, 0), (0.329, 0.087, 0.28), *paint(spec.clothes), B)
+        elif spec.wardrobe != "dress":
+            r = float(np.interp(0.99, fig.heights, fig.radii))
+            m.ball(body(0, 1.0, 0), (r * 1.04, 0.062, r * 0.9), *paint(spec.clothes), B)
         if spec.wardrobe == "hoodie":
             m.ball(body(0, 0.946, -0.19), (0.4, 0.205, 0.23), *paint(spec.body), B)
             for d in (-1, 1):
@@ -531,7 +629,21 @@ def pose(
         if spec.accessory == "child":
             m.ball(h(0, 0.583, 0), 0.122, *paint(spec.clothes), H)
     if spec.accessory:
-        accessories(m, spec, h, H, body, B)
+        fitted = body
+        if fig:
+            # Badges, buttons and straps were placed on the classic torso.
+            def fitted(x, y, z):
+                r = float(np.interp(y, fig.heights, fig.radii))
+                k = r / (0.36 * float(np.interp(y, [0.25, 0.53, 0.9, 1.02], [1.056, 1.01, 0.934, 0.87])))
+                return body(x * k, y, z * (k * fig.depth / 0.84 if abs(z) > 0.12 else 1))
+
+        accessories(m, spec, h, H, fitted, B)
+    if spec.glasses:
+        glasses(m, h, H, paint(spec.glasses))
+    if spec.earrings:
+        earrings(m, h, H, spec)
+    if fig:
+        nose(m, head, H, slot)
     for i, d in enumerate([-1, 1]):
         foot, anchor, *angle = (
             (o + A @ V(0.194 * d, 0, 0.056 * d), 0) if feet is None else feet[i]
@@ -540,16 +652,30 @@ def pose(
         toe = foot + footA @ V(0.086 * d, 0, 0.205)
         ankle = foot + up * 0.041
         thigh = body(d * 0.144, 0.06, 0)
-        knee = (thigh + ankle) * 0.5 + A @ V(
-            0.033 * d, 0, 0.081 + max(0.0, L - np.linalg.norm(thigh - ankle)) * 0.59
-        )
         if spec.style == "santa":
+            knee = (thigh + ankle) * 0.5 + A @ V(
+                0.033 * d, 0, 0.081 + max(0.0, L - np.linalg.norm(thigh - ankle)) * 0.59
+            )
             santa_limb(m, spec, thigh, knee, ankle, footA, d, boot=True)
         else:
-            m.leg(ankle, knee, thigh, d)
+            # Two bones that stand almost straight and fold at a knee that
+            # points where the foot does, a little outward.
+            half = 0.504 * (L + 0.02)
+            knee, _ = solve(thigh, ankle, half, half, footA @ V(0.06 * d, 0.1, 1))
+            if fig:
+                leg(m, thigh, knee, ankle, spec, fig)
+            else:
+                for a, b in ((thigh, knee), (knee, ankle)):
+                    m.rod(a, b, 0.033, 8, d, 11)
+                m.ball(knee, 0.033, 8, d, n=9, m=7)
         if spec.wardrobe:
             center = (foot + toe) * 0.5
             shoe = footA @ rot(0.32 * d)
+            if fig:
+                # A rounded heel and toe cap give the shoe some volume.
+                dark = paint(spec.hat if spec.wardrobe == "hoodie" else "#252037")
+                m.ball(foot + footA @ V(0.012 * d, 0.1, 0.01), (0.092, 0.092, 0.1), *dark, shoe, 15, 9)
+                m.ball(toe + footA @ V(-0.012 * d, 0.075, -0.03), (0.098, 0.07, 0.1), *dark, shoe, 15, 9)
             m.ball(
                 center + up * 0.041,
                 (0.099, 0.041, 0.198),
@@ -593,24 +719,31 @@ def pose(
         m.soles.append((foot, toe))
         if anchor is not None:
             m.contacts.append((id or spec.name, d, anchor, foot, toe))
-        sh = body(min(0.39, w * 0.92) * d, 0.872, 0.034)
+        lift = min(1.0, max(0.0, shrug))
+        sh = body((R.shoulder - 0.025 * lift) * d, R.shoulder_y + 0.1 * lift, 0.034)
         hand = (
             hands[i]
             if hands is not None and hands[i] is not None
-            else body(d * (w + 0.136), 0.036 + 0.05 * sin(5 * t + d), 0.094)
+            else body(d * R.rest[0], R.rest[1] + R.sway * sin(5 * t + d), R.rest[2])
         )
-        bend = V(0.108 * d, -0.18 if hand[1] > hip[1] + 0.3 else -0.02, -0.127)
-        elbow = (sh + hand) / 2 + B @ bend
         if spec.style == "santa":
-            santa_limb(m, spec, sh, elbow, hand, B, d)
+            bend = V(0.108 * d, -0.18 if hand[1] > hip[1] + 0.3 else -0.02, -0.127)
+            santa_limb(m, spec, sh, (sh + hand) / 2 + B @ bend, hand, B, d)
+            continue
+        # The elbow hangs down, a little out and back, whatever the hand does.
+        elbow, _ = solve(sh, hand, R.upper, R.fore, B @ V(0.45 * d, -0.8, -0.35))
+        if fig:
+            arm(m, sh, elbow, hand, d, B, spec, fig)
         else:
-            m.leg(sh, elbow, hand, d, 0.032)
+            m.rod(sh, elbow, 0.032, 8, d, 11)
+            m.ball(elbow, 0.032, 8, d, n=9, m=7)
+            m.rod(elbow, hand, 0.032, 8, d, 11)
             if spec.wardrobe:
-                sleeve=sh+.81*(elbow-sh)
-                m.rod(sh,sleeve,.068,*paint(spec.body))
-                m.ball(sh,.07,*paint(spec.body))
-                m.ball(sleeve,(.076,.046,.076),*paint(spec.clothes),align(sh-elbow))
-            mitten(m, hand, sh, d, B)
+                sleeve = sh + 0.81 * (elbow - sh)
+                m.rod(sh, sleeve, 0.068, *paint(spec.body))
+                m.ball(sh, 0.07, *paint(spec.body))
+                m.ball(sleeve, (0.076, 0.046, 0.076), *paint(spec.clothes), align(sh - elbow))
+            mitten(m, hand, elbow, d, B)
     return head, H
 
 # medical assets

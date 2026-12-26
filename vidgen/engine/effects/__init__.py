@@ -6,13 +6,50 @@ import numpy as np
 from ..core import lerp
 
 
+# Particle kinds understood by the spray shader.
+KINDS = {
+    "flake": 0,
+    "powder": 1,
+    "steam": 2,
+    "smoke": 3,
+    "streak": 4,
+    "glow": 5,
+    "sparkle": 6,
+    "flame": 7,
+    "confetti": 8,
+    "leaf": 9,
+    "heart": 10,
+    "beam": 11,
+    "fog": 12,
+    "ring": 13,
+}
+
+
+def _tint(color):
+    """Pack hex colors (one or a sequence) into exact float32 integers."""
+    from ..asset_geometry import paint
+
+    if isinstance(color, str):
+        return float(paint(color)[1])
+    return np.array([paint(c)[1] for c in color], dtype=float)
+
+
 class Air:
     def __init__(self):
         self.rows = []
 
-    def emit(self, p, r, a, k, i):
+    def emit(self, p, r, a, k, i, axis=None, color=None):
+        """Add particles: center, radius, opacity, kind and seed, each broadcastable.
+
+        Kinds 0-3 are flakes, powder, steam and smoke. Kinds 4 and up (see KINDS) take
+        a hex ``color``. ``axis`` is a world half-length vector that stretches a
+        particle into a streak or beam. Rows hold eleven floats. The first seven
+        are the original layout.
+        """
         p = np.atleast_2d(p)
-        self.rows.append(np.array(np.broadcast_arrays(*p.T, r, a, k, i)).T)
+        axis = np.zeros(3) if axis is None else np.atleast_2d(axis)
+        tint = 0.0 if color is None else _tint(color)
+        self.rows.append(np.array(np.broadcast_arrays(*p.T, r, a, k, i, *axis.T, tint), dtype=float).T)
 
     def breath(self, h, H, t):
         u = (np.arange(19) / 19 + t * 1.67) % 1
@@ -89,6 +126,22 @@ from .explainer import before_after_transition as before_after_transition
 from .explainer import split_screen_comparison as split_screen_comparison
 
 from .particles import snow as snow, powder as powder, smoke as smoke, breath as breath
+
+# Story particles: weather, magic, celebration and impact. Cataloged through
+# library.PARTICLES like the four above.
+from .story import rain as rain
+from .story import dust_motes as dust_motes
+from .story import sparkles as sparkles
+from .story import fire as fire
+from .story import confetti as confetti
+from .story import falling_leaves as falling_leaves
+from .story import fireflies as fireflies
+from .story import speed_lines as speed_lines
+from .story import impact_burst as impact_burst
+from .story import hearts as hearts
+from .story import light_rays as light_rays
+from .story import fog_bank as fog_bank
+from .story import emergency_lights as emergency_lights
 
 # aviation assets
 from .aviation import air_pressure_arrows as air_pressure_arrows
