@@ -24,6 +24,7 @@ Unless the creator asks for less, a film is 90 to 120 seconds and meets all of t
 
 - **Story.** Hook inside 3 seconds, an open loop, a lead who wants something, three escalations, a midpoint turn, a reversal that changes what the opening means, plants that pay off, a last line that lands and a final image that resolves. Details and structures: [long-form stories](references/story-longform.md).
 - **Coverage.** Average shot length 3 to 5 seconds. No angle held past about 8 seconds without a written reason. An establishing shot per location. A close-up on every emotional turn.
+- **Visual explanation.** When the subject or process happens beyond the presenter’s set, default to a cutaway that shows it at the relevant place or scale. Give the main mechanism its own scene and show what changes on screen. See [directing visual explainers](docs/explainer.md#direct-a-visual-explanation).
 - **Acting.** Every character has a named expression and an action on every beat they are in, and the face changes when something happens to them.
 - **Honesty.** Never pad to reach a length. Never weaken a threshold, skip a review or manufacture an approval to get a pass.
 
@@ -65,6 +66,8 @@ The script is the shot list. Give each beat in story.json a `shot`, `subject`, `
 
 Fill sections 1 to 5 of the [episode record](templates/episode.md): premise, cast and acting plan, beat plan, plants and payoffs, coverage summary.
 
+For a visual explainer, map the beats to scenes before voice. Give each scene a setting or scale, a transition, and an observable action or comparison. Give each essential claim a shot where the thing being explained is the camera subject. Preserve the signature visuals from the chosen pitch in this plan. If the brief calls for a single set, use a legible insert, cutaway or comparison within it.
+
 **Before voice**, run the [rubric](references/story-longform.md#self-review-rubric) and the [story review](references/animation-engine.md#story-review). Record pass or fail with evidence. Revise and rerun at least twice. Then run `python3 run.py story PROJECT` and clear its notes or record why one stands. The command checks numbers. It cannot judge the story.
 
 If the creator asked to see the script, show it now with the beat plan and wait. When a voice comparison is requested, generate the same two demanding sentences in scratch projects with the shortlisted presets. Listen for emphasis, omissions, names and final consonants. Lock one voice per role.
@@ -82,13 +85,16 @@ Before creating geometry, check `python3 run.py assets` and inspect matching rec
 Replace the rehearsal scene with the episode's own executable build(clock). Read the [director's guide](references/animation-engine.md), [scene API](engine/SCENE_API.md), [cast guide](docs/custom-characters.md), [blocking and continuity](references/directing.md) and the [working film](examples/scarf/scene.py). Build shots with the [shot helpers and `coverage`](docs/direction.md#from-storyjson-to-a-shot), act with [`perform`](docs/direction.md#acting-cookbook), and pick sets, lights, props and weather from the [story kit](docs/story-kit.md).
 
 - Build one shot per row of the shot plan, timed with clock.start and clock.word. Do not collapse several beats into one held angle.
+- For each explanation shot, match the camera target to the planned subject. At a scene change, establish the new setting or scale and give the demonstrated action room to play. Build a simple project asset or diagram if the library lacks the subject.
 - Design one CharacterSpec per actor. Drive gaze, expression, gesture, contact and reaction from the beat plan. Change the face on the word that causes the change.
 - Create the set, animate foreground and background, and put effects on contact. For physical action verify grip, foot planting, momentum and screen direction.
 - Use real 3D geometry and a moving viewpoint where depth matters. Faces blend between expressions and the mouth opens on word timings, without phoneme lip sync, so design facial acting for narration.
 
 ## 6 · Review the proof before committing
 
-Run proof with the hardest named shot. Inspect proof.mp4, the cut boards, feet and checks. Review framing at the first, middle and last frame, collisions, prop contact, silhouettes and readable facial changes. Keep the same --shot for later commands or set proof_shot in brief.json.
+Choose the primary proof shot. Use the shot that carries the central mechanism for an explainer, or the hardest named shot for other films. Set `proof_shot` in brief.json or use the same `--shot` for proof, finish and release. Inspect proof.mp4, the cut boards, feet and checks. Review framing at the first, middle and last frame, collisions, prop contact, silhouettes and readable facial changes.
+
+For explainers, check the cut boards against the scene plan and watch each essential demonstration in motion at phone size without narration or captions. Use `proof PROJECT --shot NAME` for any other essential shot the primary proof and ending omit. Log what is visible and when in the episode record. If the source, action, or result is unclear, revise the framing or animation and repeat the proof before approval.
 
 Watch ending.mp4 muted at phone size first, then with the dry voice. If the decisive action is earlier, set ending_shot to the shot where it begins and rerun proof. Identify the result, any key object and the reaction without reading the plan. If a prize looks like the entry, an outcome depends on an unseen event or the final line only announces the result, fix it and repeat.
 
@@ -99,5 +105,7 @@ For review=user send both clips and the script together, then wait for explicit 
 ## 7 · Finish and hand off
 
 Use the [postproduction guide](references/postproduction.md). Run finish. Inspect latest.json, watch the entire result with sound if possible, audition the voice and final mix, and check the last frame and word. Recheck story_and_ending and visible_payoff against the encoded film. Fix issues and repeat the affected stages. If a check cannot be performed, deliver the draft and say which checks remain. Only run release with real evidence for every review item. Return links to the MP4, requested subtitles, sources, stems and checks, with the measured length. Never publish or send the result to others without authorization.
+
+For explainers, include the timecoded visual evidence of the main mechanism in `visible_payoff`. Verify in the master that the scene transitions survived the edit and that captions leave the source, motion, and result readable.
 
 For supplied material, record origin, permissions, changes and attribution in credits.md. Keep visual inputs in project art/ and approved audio in project assets/. Load only trusted local inputs during rendering.

@@ -52,6 +52,13 @@ One row per spoken beat, mirrored in story.json. Shot and expression use the voc
 - Pattern interrupts with times, longest gap:
 - Words, written pauses, estimated seconds from `run.py story`:
 
+**Visual explainer scene plan**
+
+Group beats by setting or scale. Include the visuals promised in the pitch. Give each essential claim an action or comparison the viewer can follow with narration and captions off.
+
+| Scene and beat ids | Setting or scale and transition in | Claim or question | Camera subject | Visible action and result | What the viewer should be able to tell from the picture |
+| --- | --- | --- | --- | --- | --- |
+
 ## 5 · Rubric before voice
 
 Pass or fail with a beat id or time as evidence. One fail means revise.
@@ -74,6 +81,7 @@ Pass or fail with a beat id or time as evidence. One fail means revise.
 | 14 | Every beat directed, `run.py story` reports no notes | | | | |
 
 - Audio-only test, picture-only test, swap test:
+- For a visual explainer, do the planned pictures show the central cause and result during the corresponding spoken beats? Record the scene and beat ids.
 - Revision log: draft, what failed, what changed.
 - For a contest: what qualifies, each side's plan, the shared test, the visible result.
 
@@ -93,7 +101,8 @@ Pass or fail with a beat id or time as evidence. One fail means revise.
 
 Built from the beat plan after the recording. One row per shot, with times from audio/beats.json and audio/words.json.
 
-- Hardest shot and the first shot needed to understand the ending. Set proof_shot and, if needed, ending_shot in the brief.
+- Primary proof and the first shot needed to understand the ending. Set proof_shot to the main demonstration for an explainer or the hardest shot for other films. Set ending_shot in the brief if needed.
+- For a visual explainer, carry the scene plan into the shot names and acceptance tests.
 - For a key prop: introduction, silhouette, size in frame, contrast, close-up, contact or handoff, reaction.
 
 | Shot name | In / out s | Onset word | Shot type and move | Subject and action | Expression at in → out | Light | Sound cue | Acceptance test |
@@ -108,6 +117,7 @@ Built from the beat plan after the recording. One row per shot, with times from 
 
 - Proof review: reason for the outcome, what reads in the muted ending at phone size, time of the decisive action and reaction, what the voice adds. Record the reviewer's decision for both clips and the script together.
 - Coverage check on the proof: shot count, average length, any angle over 8 s, any emotional turn without a close-up, any face that does not change.
+- For a visual explainer, review the scene transitions and watch the essential demonstrations without narration or captions. Record the shot, where to find it, the visible cause and result, and any framing or timing fix. Recheck those moments in the captioned master and cite the main demonstration under visible_payoff.
 - Master review: the same moments in the captioned cut. Timecodes for story_and_ending and visible_payoff separately. Flag any difference from the plan.
 
 | Version and time | Test or device | Expected | Observed | Fix | Retest status |

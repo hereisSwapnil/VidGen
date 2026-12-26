@@ -2,6 +2,29 @@
 
 Use `python3 run.py assets KEY --json` beside SKILL.md to retrieve the current import, scene function, category and voice. Open Asset Library.html to preview a model or audition a voice. Source builders run offline, without a project dependency.
 
+## Direct a visual explanation
+
+Start with what the viewer should be able to see happening. Use the character’s location to raise the question or show its consequences. Move into the setting or scale where the process can be seen, such as outer space, the inside of a machine, a microscopic field, or a full-frame schematic. A scene change should reveal information. Another angle on the presenter can support a reaction or a transition.
+
+1. **Establish the relationship.** Show the relevant objects together before going close. Establish direction and scale with a wide, cutaway, or comparison. Use a short label when the identity of an object or the conditions of a model need clarification.
+2. **Show the process.** Put the cause, motion, and consequence in the shot plan. Follow the moving object or signal and keep its origin and destination readable across cuts. For a comparison, hold the conditions that should stay equal and make the changed quantity visible.
+3. **Show the result.** Hold long enough to see what arrived, changed, or stayed the same. Return to the character when the result changes their understanding. Time the narration to the visual action.
+
+### Example · Why the night sky is dark
+
+| Scene | What plays on screen | What to check in proof |
+| --- | --- | --- |
+| Rooftop observatory | Maya looks through the telescope into a dark gap between stars. Cut through the eyepiece into the thought experiment. | The dark patch is visible before the cut. |
+| Imagined eternal, star-filled universe | In a full-frame space view, successive layers of stars fill the gaps in the sky. Mark the view as a thought experiment. | The same patch goes from dark to bright as the layers appear. |
+| Star-to-Earth light travel | In a schematic wide view, show Earth and two stars at different distances. Start both pulses at the same moment and animate them at the same speed. Hold on Earth when the nearer pulse arrives and the farther pulse is still in flight. | At phone size, a viewer can identify both sources, the destination, and which pulse reached it. Use this shot for the primary proof. |
+| Rooftop return | Match back to the original dark gap, then show Maya’s reaction. | The cut returns to the image that raised the question. |
+
+### Build the cutaways
+
+The renderer builds `world(m)` once for the whole timeline. Place static sets at separate origins and aim each shot into its own set, or use the shot name in `animate(m, t)` via `m.shot` to draw only the geometry needed in that shot. Place camera targets and geometry in the same coordinates. The `space` light preset supplies a starry sky look. Stage the stars, Earth and light paths in the foreground of the shot using the `globe` prop or project geometry, emissive spheres and animated lines. Use the [shot helpers](direction.md#from-storyjson-to-a-shot) to frame the demonstration and track the pulse when its travel is the subject. Time the cut and motion with the recorded beat and word cues.
+
+Review the main demonstration in the silent proof clip. For an explanation that spans shots, also inspect the adjoining proof clips and their cut-board frames for continuity. Use `--shot` for supplemental proofs and keep the primary `proof_shot` in the brief for finish and release. Match the evidence to the visual claim, such as “the near pulse reaches Earth while the far pulse is still visible on its path.” A passing camera check establishes camera behavior.
+
 ## Place actors and objects
 
 Use +Y up, +Z forward, yaw in radians and a positive uniform scale. A standing adult is 3.25 to 3.4 units tall depending on the build. Measure with `engine.animation.head_height(spec)`. Provide the same preset to Scene.cast and pose or walk. The foot origin stays on the floor when scaled. Hand and foot overrides use world coordinates. Give repeated actors unique names and contact IDs. The role accessories move with the head or torso.
